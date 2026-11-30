@@ -661,6 +661,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--br);outline-offset:
 .tier-set span{font-size:12px;color:var(--km-muted);margin-right:2px}
 .tier-tg{height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--km-line);background:#fff;color:#8B95A1;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
 .tier-tg.on{border-color:var(--br);color:var(--br);background:#F2F7FC}
+.stk-hint{padding:10px 12px;border-radius:10px;font-size:12.5px;line-height:1.6}
+.stk-hint span{font-size:12px;opacity:.9}
+.stk-hint.ok{background:#EAF7EF;border:1.5px solid #A8D4A8;color:#1E7A48}
+.stk-hint.no{background:#FEF0E4;border:1.5px solid #F2B48A;color:#B5480C}
 .km-fold{background:var(--km-surface);border-radius:var(--km-r);margin-top:12px}
 .km-fold>summary{list-style:none;cursor:pointer;padding:16px 20px;font-size:14px;font-weight:600;color:var(--km-sub);display:flex;justify-content:space-between}
 .km-fold>summary::-webkit-details-marker{display:none}
@@ -1152,6 +1156,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--br);outline-offset:
             </div>
           </div>
           <div id="so-total-display" style="margin-top:8px;padding:10px 14px;background:#FEF0E4;border:1.5px solid var(--or);border-radius:8px;text-align:center;font-size:15px;font-weight:800;color:var(--or);display:none;"></div>
+          <div id="so-plan" style="display:none;margin-top:10px"></div>
         </div>
         <button onclick="saveStockOut()" style="width:100%;padding:14px;background:var(--or);color:white;border:none;border-radius:10px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:4px;">📤 출고 처리</button>
       </div>
@@ -1562,6 +1567,7 @@ function updateBreakdown(id){
     chipsEl.innerHTML=html;
   }
   if(totalEl)totalEl.textContent=amt.toLocaleString()+'원';
+  const sh=document.getElementById('stkh-'+id);if(sh)sh.innerHTML=filmStockHint(it);
 }
 function renderAll(){
   const wrap=document.getElementById('items-wrap');wrap.innerHTML='';let total=0;
@@ -1626,6 +1632,7 @@ function buildEl(it,num){
             ${[[5,''],[10,''],[15,''],[20,''],[25,'1롤'],[30,''],[40,''],[50,'2롤'],[75,'3롤'],[100,'4롤']].map(([v,r])=>`<button class="qty-short" onclick="setQty(${it.id},${v})"><span style="font-size:13px;font-weight:700">${v}m</span>${r?`<span style="font-size:10px;color:var(--om-orange);font-weight:600">${r}</span>`:''}</button>`).join('')}
           </div>
         </div>
+        <div class="stk-hint-wrap" id="stkh-${it.id}">${filmStockHint(it)}</div>
         <div style="display:flex;gap:8px">
           <div style="flex:1;background:var(--blue-light);border:1.5px solid #B8CDE8;border-radius:9px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center">
             <span style="font-size:10px;font-weight:700;color:var(--blue)">롤 단가</span>
@@ -2834,6 +2841,7 @@ function updateStockOutModel(){
   const db=MODEL_DB[cat];
   if(!db)return;
   modelSel.innerHTML=db.models.map(m=>`<option value="${m}">${m}</option>`).join('');
+  soPick=null;
   updateSoStockInfo();
 }
 function updateSoStockInfo(){
@@ -2847,7 +2855,7 @@ function updateSoStockInfo(){
       info.style.background=item.qty<=item.warn?'#FEF0E4':'#EAF0E8';
       info.style.borderColor=item.qty<=item.warn?'var(--or)':'var(--gn)';
       info.style.color=item.qty<=item.warn?'var(--or)':'var(--gn)';
-      info.textContent=`현재 재고: ${item.qty}m${item.qty<=item.warn?' ⚠ 부족':''}`;
+      info.textContent=`현재 재고: ${item.qty}m (${piecesLabel(stockPieces(item))})${item.qty<=item.warn?' ⚠ 부족':''}`;
     }else{
       info.style.display='block';
       info.style.background='#FEF0E4';
@@ -2856,11 +2864,13 @@ function updateSoStockInfo(){
       info.textContent='⚠ 재고에 등록되지 않은 색상입니다';
     }
   }
+  soPick=null;renderSoPlan();
 }
 function calcSoTotal(){
   const rolls=parseFloat(document.getElementById('so-rolls')?.value)||0;
   const meters=parseFloat(document.getElementById('so-meters')?.value)||0;
   const total=rolls*25+meters;
+  renderSoPlan();
   const disp=document.getElementById('so-total-display');
   if(disp){
     if(rolls>0||meters>0){
@@ -2905,10 +2915,15 @@ function saveStockIn(){
     item={id:Date.now(),cat,catName:db.name||cat,modelName,qty:0,warn};
     arr.push(item);
   }
+  const pcs=stockPieces(item).concat(Array(Math.floor(rolls)).fill(ROLL_M));
+  let rest=rnd1(qty-Math.floor(rolls)*ROLL_M);
+  while(rest>ROLL_M+0.001){pcs.push(ROLL_M);rest=rnd1(rest-ROLL_M);} // 소수 롤 입력 대비
+  if(rest>0.001)pcs.push(rest); // m 입력분은 자투리 1조각
   item.qty=Math.round((item.qty+qty)*10)/10;
   saveStock(arr);
+  savePieces({[item.id]:pcs});
   const log=loadStockLog();
-  log.unshift({id:Date.now(),stockId:item.id,modelName,type:'입고',qty,memo:isNew?'신규 등록':'',date:today()});
+  log.unshift({id:Date.now(),stockId:item.id,modelName,type:'입고',qty,memo:(isNew?'신규 등록 · ':'')+'조각 '+piecesLabel(pcs),date:today()});
   saveStockLog(log);
   document.getElementById('si-rolls').value='';
   document.getElementById('si-meters').value='';
@@ -2919,27 +2934,177 @@ function saveStockIn(){
 }
 function saveStockOut(){
   const modelName=document.getElementById('so-model')?.value;
+  const L=soNeed();
+  if(!modelName){alert('색상을 선택해주세요.');return;}
+  if(L<=0){alert('출고 수량을 입력해주세요.');return;}
+  const item=loadStock().find(s=>s.modelName===modelName);
+  if(!item){alert('재고에 등록되지 않은 색상입니다.\n[새 롤 입고하고 바로 출고]를 누르거나 먼저 입고 처리해주세요.');renderSoPlan();return;}
+  const plan=planCut(stockPieces(item),L,soPick);
+  if(!plan.ok){alert(`${L}m를 한 번에 뗄 수 있는 조각이 없어요.\n(재고 합계 ${item.qty}m · 가장 긴 조각 ${plan.longest}m)\n\n[새 롤 입고하고 바로 출고]를 이용해주세요.`);renderSoPlan();return;}
+  doStockOut(item,L,plan);
+  finishStockOut();
+}
+// ===== 필름 재고 조각(롤·자투리) 관리 =====
+// 10m 자투리 2개는 합쳐 20m지만 15m 한 장으로는 쓸 수 없어서, 재고를 조각별 길이로 관리합니다.
+// 공유값 'film_pieces' = {재고id:[조각 길이(m)…]} · 조각 합계는 재고 시트의 잔량(qty)과 같게 유지
+// 조각 정보가 없거나 잔량과 다르면 '25m 롤 + 나머지 1조각'으로 추정 (ROLL_M=25는 위에 정의)
+const rnd1=x=>Math.round(x*10)/10;
+function piecesMap(){const v=(KM.state&&KM.state.kv||{}).film_pieces;return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}
+function piecesKnown(item){const l=piecesMap()[item.id];return Array.isArray(l)&&Math.abs(l.reduce((a,b)=>a+b,0)-item.qty)<0.05;}
+function stockPieces(item){
+  if(!item)return [];
+  if(piecesKnown(item))return piecesMap()[item.id].slice().sort((a,b)=>b-a);
+  const out=[];let q=rnd1(item.qty||0);
+  while(q>=ROLL_M-0.001){out.push(ROLL_M);q=rnd1(q-ROLL_M);}
+  if(q>0.001)out.push(q);
+  return out;
+}
+function savePieces(changes){ // {재고id:[…] 또는 null}
+  const m=Object.assign({},piecesMap());
+  Object.entries(changes).forEach(([k,v])=>{
+    const l=(v||[]).map(rnd1).filter(x=>x>0.001).sort((a,b)=>b-a);
+    if(l.length)m[k]=l;else delete m[k];
+  });
+  return kmSetKV('film_pieces',m);
+}
+function piecesLabel(pcs){ // 예: "25m · 10m×2"
+  if(!pcs.length)return '없음';
+  const c={};pcs.forEach(p=>c[p]=(c[p]||0)+1);
+  return Object.keys(c).map(Number).sort((a,b)=>b-a).map(p=>p+'m'+(c[p]>1?'×'+c[p]:'')).join(' · ');
+}
+// 출고 계획: 25m 단위는 통롤(25m 조각)로, 나머지는 '한 조각'에서 자름 (이어 붙이기 없음)
+// 나머지를 자를 조각은 길이가 충분한 것 중 가장 짧은 것 (pick으로 직접 고를 수 있음)
+function planCut(pcs,L,pick){
+  const avail=pcs.slice().sort((a,b)=>b-a),use=[];let need=rnd1(L);
+  while(need>=ROLL_M-0.001){
+    const i=avail.findIndex(p=>Math.abs(p-ROLL_M)<0.001);if(i<0)break;
+    use.push({from:ROLL_M,cut:ROLL_M,left:0});avail.splice(i,1);need=rnd1(need-ROLL_M);
+  }
+  if(need>0.001){
+    let i=-1;
+    if(pick!=null){const j=avail.findIndex(p=>Math.abs(p-pick)<0.001&&p>=need-0.001);if(j>=0)i=j;}
+    if(i<0){let best=Infinity;avail.forEach((p,j)=>{if(p>=need-0.001&&p<best){best=p;i=j;}});}
+    if(i<0)return {ok:false,need,use,longest:avail.length?Math.max(...avail):0};
+    const p=avail[i];use.push({from:p,cut:need,left:rnd1(p-need)});avail.splice(i,1);
+  }
+  return {ok:true,use,after:avail.concat(use.filter(u=>u.left>0.001).map(u=>u.left)).sort((a,b)=>b-a)};
+}
+// 재고로 안 되면 새 롤 몇 개를 열어야 하는지
+function newRollsNeeded(pcs,L){
+  for(let n=1;n<=20;n++){const p=planCut(pcs.concat(Array(n).fill(ROLL_M)),L);if(p.ok)return n;}
+  return Math.ceil(L/ROLL_M);
+}
+function planText(plan){
+  return plan.use.map(u=>u.left>0.001?`${u.from}m 조각에서 ${u.cut}m 자름 → ${u.left}m 남음`:(u.from===ROLL_M&&u.cut===ROLL_M?'25m 롤 통째로':`${u.from}m 조각 전부`)).join(' · ');
+}
+
+// ----- 출고 화면: 조각 고르기 · 계획 미리보기 -----
+let soPick=null;
+function soNeed(){
   const rolls=parseFloat(document.getElementById('so-rolls')?.value)||0;
   const meters=parseFloat(document.getElementById('so-meters')?.value)||0;
-  const qty=rolls*25+meters;
-  if(!modelName){alert('색상을 선택해주세요.');return;}
-  if(qty<=0){alert('출고 수량을 입력해주세요.');return;}
+  return rnd1(rolls*ROLL_M+meters);
+}
+function soPickPiece(p){soPick=(soPick===p?null:p);renderSoPlan();}
+function renderSoPlan(){
+  const box=document.getElementById('so-plan');if(!box)return;
+  const modelName=document.getElementById('so-model')?.value;
+  const item=loadStock().find(s=>s.modelName===modelName);
+  const L=soNeed(),pcs=stockPieces(item);
+  const chip=(p,on,can)=>`<button type="button" onclick="soPickPiece(${p})" ${can?'':'disabled'} style="height:30px;padding:0 10px;border-radius:15px;border:1.5px solid ${on?'var(--br)':'var(--bd)'};background:${on?'var(--br)':'#fff'};color:${on?'#fff':(can?'var(--g7)':'#C0C6CC')};font-size:12px;font-weight:700;font-family:inherit;cursor:${can?'pointer':'default'}">${p}m</button>`;
+  let html='';
+  if(item){
+    const rem=rnd1(L%ROLL_M);
+    html+=`<div style="font-size:12px;font-weight:700;color:var(--g7);margin-bottom:6px">보유 조각 ${piecesKnown(item)?'':'<span style="font-weight:500;color:var(--g5)">(추정 · 상세에서 고칠 수 있어요)</span>'}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${pcs.length?pcs.map(p=>chip(p,soPick===p,rem>0&&p>=rem-0.001)).join(''):'<span style="font-size:12px;color:var(--g5)">없음</span>'}</div>`;
+  }
+  if(L>0){
+    const plan=planCut(pcs,L,soPick);
+    if(plan.ok){
+      html+=`<div style="padding:10px 12px;border-radius:9px;background:#EAF7EF;border:1.5px solid #A8D4A8;font-size:13px;color:#1E7A48;line-height:1.6">
+        ✂ ${planText(plan)}<br><b>출고 후 남는 조각: ${piecesLabel(plan.after)}</b> (합계 ${rnd1(plan.after.reduce((a,b)=>a+b,0))}m)</div>`;
+    }else{
+      const n=newRollsNeeded(pcs,L),plan2=planCut(pcs.concat(Array(n).fill(ROLL_M)),L);
+      html+=`<div style="padding:10px 12px;border-radius:9px;background:#FEF0E4;border:1.5px solid var(--or);font-size:13px;color:#B5480C;line-height:1.6">
+        ⚠ ${item?`재고 합계는 ${rnd1(item.qty)}m지만 `:''}<b>${plan.need}m를 한 번에 뗄 수 있는 조각이 없어요</b>${plan.longest?` (가장 긴 조각 ${plan.longest}m)`:''}.<br>
+        새 롤 ${n}개(25m)를 받아서 출고하면: ${planText(plan2)}<br><b>남는 조각: ${piecesLabel(plan2.after)}</b></div>
+        <button type="button" onclick="saveStockOutWithNewRoll(${n})" style="width:100%;margin-top:8px;padding:12px;border:none;border-radius:10px;background:var(--br);color:#fff;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer">새 롤 ${n}개 입고하고 바로 출고</button>`;
+    }
+  }
+  box.innerHTML=html;
+  box.style.display=html?'block':'none';
+}
+// 출고 실행 (공통)
+function doStockOut(item,L,plan,extraMemo){
+  const arr=loadStock();const it=arr.find(s=>s.id===item.id)||item;
+  it.qty=rnd1(it.qty-L);
+  saveStock(arr);
+  savePieces({[it.id]:plan.after});
+  const log=loadStockLog();
+  log.unshift({id:Date.now(),stockId:it.id,modelName:it.modelName,type:'출고',qty:L,memo:(extraMemo?extraMemo+' · ':'')+planText(plan),date:today()});
+  saveStockLog(log);
+}
+function saveStockOutWithNewRoll(n){
+  const modelName=document.getElementById('so-model')?.value;
+  const cat=document.getElementById('so-cat')?.value;
+  const L=soNeed();
+  if(!modelName||L<=0){alert('색상과 출고량을 입력해주세요.');return;}
   const arr=loadStock();
-  const item=arr.find(s=>s.modelName===modelName);
-  if(!item){alert('재고에 등록되지 않은 색상입니다.\n먼저 입고 처리해주세요.');return;}
-  if(item.qty<qty){alert(`재고 부족!\n현재 잔량: ${item.qty}m\n출고 요청: ${qty}m`);return;}
-  item.qty=Math.round((item.qty-qty)*10)/10;
+  let item=arr.find(s=>s.modelName===modelName);
+  const pcs=stockPieces(item);
+  if(!item){
+    const db=MODEL_DB[cat]||{};
+    item={id:Date.now(),cat,catName:db.name||cat,modelName,qty:0,warn:5};
+    arr.push(item);
+  }
+  const before=pcs.concat(Array(n).fill(ROLL_M));
+  const plan=planCut(before,L);
+  if(!plan.ok){alert('출고 계획을 만들 수 없습니다.');return;}
+  item.qty=rnd1(item.qty+n*ROLL_M);
   saveStock(arr);
   const log=loadStockLog();
-  log.unshift({id:Date.now(),stockId:item.id,modelName,type:'출고',qty,date:today()});
+  log.unshift({id:Date.now()-1,stockId:item.id,modelName,type:'입고',qty:n*ROLL_M,memo:`새 롤 ${n}개 (출고용)`,date:today()});
   saveStockLog(log);
+  doStockOut(item,L,plan,'새 롤 개봉');
+  finishStockOut();
+}
+function finishStockOut(){
+  soPick=null;
   document.getElementById('so-rolls').value='';
   document.getElementById('so-meters').value='';
-  const disp=document.getElementById('so-total-display');
-  if(disp)disp.style.display='none';
+  const disp=document.getElementById('so-total-display');if(disp)disp.style.display='none';
+  const box=document.getElementById('so-plan');if(box){box.innerHTML='';box.style.display='none';}
   closeOvl('stock-add-ovl');
   renderStock();
 }
+// 상세 화면에서 조각 직접 고치기 (예: 실제로 세어 보니 25, 10, 7)
+function editStockPieces(id){
+  const arr=loadStock(),item=arr.find(s=>s.id===id);if(!item)return;
+  const cur=stockPieces(item).join(', ');
+  const v=prompt('보유 조각 길이를 쉼표로 적어주세요 (m)\n예: 25, 10, 10',cur);
+  if(v===null)return;
+  const l=v.split(/[,\s]+/).map(x=>parseFloat(x)).filter(x=>x>0);
+  if(l.some(x=>x>ROLL_M+0.001)){alert('한 조각은 25m를 넘을 수 없습니다.');return;}
+  const sum=rnd1(l.reduce((a,b)=>a+b,0)),diff=rnd1(sum-item.qty);
+  item.qty=sum;saveStock(arr);savePieces({[id]:l});
+  if(Math.abs(diff)>0.001){
+    const log=loadStockLog();
+    log.unshift({id:Date.now(),stockId:id,modelName:item.modelName,type:diff>0?'입고':'출고',qty:Math.abs(diff),memo:'조각 수정 (실사 조정)',date:today()});
+    saveStockLog(log);
+  }
+  kmToast('조각을 저장했습니다: '+piecesLabel(stockPieces(item)));
+  renderStock();showStockDetail(id);
+}
+// 필름 견적서: 이 길이를 재고로 낼 수 있는지
+function filmStockHint(it){
+  const item=loadStock().find(s=>s.modelName===it.modelName);
+  if(!item||!(it.qty>0))return '';
+  const pcs=stockPieces(item),plan=planCut(pcs,it.qty);
+  if(plan.ok)return `<div class="stk-hint ok">📦 재고로 가능 · ${planText(plan)}<br><span>남는 조각: ${piecesLabel(plan.after)}</span></div>`;
+  const n=newRollsNeeded(pcs,it.qty),plan2=planCut(pcs.concat(Array(n).fill(ROLL_M)),it.qty);
+  return `<div class="stk-hint no">📦 재고 ${piecesLabel(pcs)} (합계 ${rnd1(item.qty)}m) · <b>${it.qty}m 한 장으로는 부족</b><br><span>새 롤 ${n}개 필요 → 남는 조각: ${piecesLabel(plan2.after)}</span></div>`;
+}
+
 function getValidModelNameSet(){
   const set=new Set();
   MODEL_KEYS.forEach(k=>MODEL_DB[k].models.forEach(m=>set.add(m)));
@@ -3095,6 +3260,7 @@ function applyRenameStock(id,i){
 function deleteStock(id){
   if(!confirm('이 항목을 삭제할까요?'))return;
   saveStock(loadStock().filter(s=>s.id!==id));
+  if(piecesMap()[id])savePieces({[id]:null});
   renderStock();
 }
 function showStockDetail(id){
@@ -3106,11 +3272,15 @@ function showStockDetail(id){
   const inner=document.getElementById('stock-detail-inner');
   inner.innerHTML=`
     <div style="background:var(--or);color:white;border-radius:12px;padding:16px 20px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;">
-      <div><div style="font-size:12px;opacity:.85">현재 잔량</div><div style="font-size:28px;font-weight:900">${item.qty}m</div></div>
+      <div><div style="font-size:12px;opacity:.85">현재 잔량</div><div style="font-size:28px;font-weight:900">${item.qty}m</div><div style="font-size:12px;opacity:.9;margin-top:2px">조각: ${piecesLabel(stockPieces(item))}${piecesKnown(item)?'':' (추정)'}</div></div>
       <div style="display:flex;gap:8px;">
         <button onclick="closeOvl('stock-detail-ovl');switchStockTab('in');refreshStockSelects();setTimeout(()=>{document.getElementById('si-item').value=${id};},50);document.getElementById('stock-add-ovl').classList.add('show');" style="padding:8px 14px;background:var(--gn);color:white;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">📥 입고</button>
         <button onclick="closeOvl('stock-detail-ovl');switchStockTab('out');refreshStockSelects();setTimeout(()=>{document.getElementById('so-item').value=${id};},50);document.getElementById('stock-add-ovl').classList.add('show');" style="padding:8px 14px;background:var(--or);color:white;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">📤 출고</button>
       </div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-6px 0 14px">
+      ${stockPieces(item).map(p=>`<span style="padding:5px 11px;border-radius:14px;background:${p>=ROLL_M-0.001?'#E8F0F8':'#FFF4EC'};color:${p>=ROLL_M-0.001?'#1B3A5C':'#B5480C'};font-size:13px;font-weight:800">${p>=ROLL_M-0.001?'롤 ':'자투리 '}${p}m</span>`).join('')}
+      <button onclick="editStockPieces(${id})" style="margin-left:auto;height:30px;padding:0 12px;border:1.5px solid var(--bd);border-radius:8px;background:#fff;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;color:var(--g7)">조각 수정</button>
     </div>
     <div style="font-size:13px;font-weight:800;color:var(--g7);margin-bottom:8px;">📋 입출고 이력</div>
     ${logs.length===0?'<div style="text-align:center;color:var(--g5);padding:20px;">이력 없음</div>':
@@ -3215,18 +3385,14 @@ function renderStock(){
       html+='<div style="background:white;">';
       items.forEach(function(s,i){
         const isLow=s.qty<=s.warn;
-        const rolls=Math.floor(s.qty/25);
-        const meters=Math.round((s.qty%25)*10)/10;
-        let qtyStr='';
-        if(rolls>0&&meters>0) qtyStr=rolls+'롤+'+meters+'m';
-        else if(rolls>0) qtyStr=rolls+'롤';
-        else qtyStr=meters+'m';
+        const qtyStr=rnd1(s.qty)+'m';
 
         html+='<div onclick="showStockDetail('+s.id+')" style="display:flex;align-items:center;padding:8px 14px;'
           +(i<items.length-1?'border-bottom:1px solid #EEF2F6;':'')
           +(isLow?'background:#FFF8F5;':'')
           +'cursor:pointer;">';
-        html+='<div style="flex:1;min-width:0;"><div style="font-size:12.5px;font-weight:600;color:var(--g9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+s.modelName+'</div></div>';
+        html+='<div style="flex:1;min-width:0;"><div style="font-size:12.5px;font-weight:600;color:var(--g9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+s.modelName+'</div>'
+          +'<div style="font-size:11px;color:var(--g5);margin-top:1px">'+piecesLabel(stockPieces(s))+'</div></div>';
         html+='<div style="flex-shrink:0;margin-left:10px;display:flex;align-items:center;gap:6px;">';
         if(isLow) html+='<span style="font-size:10px;color:var(--or);font-weight:700;">⚠부족</span>';
         html+='<span style="font-size:14px;font-weight:900;color:'+(isLow?'var(--or)':'var(--br)')+';">'+qtyStr+'</span>';
