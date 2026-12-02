@@ -720,24 +720,24 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--br);outline-offset:
   </div></div>
   <div class="container" style="padding-top:18px;padding-bottom:40px;">
     <div class="km-hello"><div class="hi" id="home-hi">안녕하세요</div><div class="sub">오늘 어떤 업무를 할까요?</div></div>
-    <button type="button" class="km-home-card c-mg" onclick="kmGo('margin')">
-      <span class="ic">💰</span>
-      <span class="tx"><span class="t">공사 마진</span><span class="d">PB 소요량 계산 · 현장 목록 · 업체별 분석</span></span>
-      <span class="ch">›</span>
-    </button>
-    <button type="button" class="km-home-card c-film" onclick="kmGo('film')">
-      <span class="ic">🎨</span>
-      <span class="tx"><span class="t">필름</span><span class="d">필름 견적서 · 필름 단가표 · 재고 관리 · 데이터</span></span>
+    <button type="button" class="km-home-card c-board" onclick="kmGo('board')">
+      <span class="ic">🪵</span>
+      <span class="tx"><span class="t">보드사업부</span><span class="d">보드 유통 견적서 · 보드 단가표</span></span>
       <span class="ch">›</span>
     </button>
     <button type="button" class="km-home-card c-door" onclick="kmGo('door')">
       <span class="ic">🚪</span>
-      <span class="tx"><span class="t">생산도어</span><span class="d">생산도어 견적서 · 생산도어 단가표</span></span>
+      <span class="tx"><span class="t">도어사업부</span><span class="d">생산도어 견적서 · 생산도어 단가표</span></span>
       <span class="ch">›</span>
     </button>
-    <button type="button" class="km-home-card c-board" onclick="kmGo('board')">
-      <span class="ic">🪵</span>
-      <span class="tx"><span class="t">보드사업부</span><span class="d">보드 유통 견적서 · 보드 단가표</span></span>
+    <button type="button" class="km-home-card c-film" onclick="kmGo('film')">
+      <span class="ic">🎨</span>
+      <span class="tx"><span class="t">필름사업부</span><span class="d">필름 견적서 · 필름 단가표 · 재고 관리 · 데이터</span></span>
+      <span class="ch">›</span>
+    </button>
+    <button type="button" class="km-home-card c-mg" onclick="kmGo('margin')">
+      <span class="ic">💰</span>
+      <span class="tx"><span class="t">시공사업부</span><span class="d">공사 마진 계산 · PB 소요량 · 현장 목록 · 업체별 분석</span></span>
       <span class="ch">›</span>
     </button>
     <div class="card" style="margin-top:18px">
@@ -755,7 +755,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--br);outline-offset:
   </div>
 </div>
 
-<!-- 공사 마진 탭 -->
+<!-- 시공사업부 (공사 마진) 탭 -->
 <div class="tp" id="tp-margin">
   <div class="th"><div class="th-row">
     <div class="th-av">💰</div>
@@ -2114,10 +2114,16 @@ function doDoorPrint(areaId,title){
 
 // ===== 보드사업부: 한솔보드 유통 단가 (2026.12.02~) =====
 // 단가(공급가) = 매입가 + 마진 · 세액 = 단가의 10% (견적서에 따로 표시) · 1장 기준
-// 엣지는 보드 색상마다 있고 가격은 모두 같음
+// 엣지는 보드 색상마다 있고 가격은 모두 같음 · m 단위로 판매
+// 엑셀의 엣지 매입가 25,500원은 100m 기준 (= m당 255원) → 판매가 (25,500+5,000)÷100 = m당 305원
 const BOARD_MARGIN=5000;
-const BOARD_EDGE_BUY=25500;
-const BOARD_EDGE_UNIT='롤'; // 엣지 수량 단위
+const BOARD_EDGE_BUY=25500;   // 100m 기준 매입가
+const BOARD_EDGE_PER=100;     // 엑셀 엣지 가격의 기준 길이(m)
+const BOARD_EDGE_UNIT='m';    // 엣지 수량 단위
+const BOARD_SPEC='MDF 18T(E0)'; // 보드 규격 (견적서 품목명에 표시)
+const BOARD_EDGE_SPEC='ABS';    // 엣지 재질 (견적서 품목명 앞에 표시)
+// 견적서 공급자 정보 (비어 있는 칸은 견적서에 안 나옴)
+const BOARD_COMPANY={name:'㈜오션메이드',ceo:'',bizNo:'',addr:'',tel:'041-534-7475',fax:'',bank:'기업은행 332-135674-04-011 (예금주: 주식회사 오션메이드)'};
 const BOARD_PRICES=[
   {name:'스모크브라운오크',cat:'시그니처',buy:69500},
   {name:'스모크그레이오크',cat:'시그니처',buy:69500},
@@ -2195,7 +2201,7 @@ const BOARD_PRICES=[
   {name:'듄그레이',cat:'엔트리',buy:41500},
   {name:'그레이지',cat:'엔트리',buy:41500}
 ].map(p=>Object.assign(p,{price:p.buy+BOARD_MARGIN}));
-const BOARD_EDGE_PRICE=BOARD_EDGE_BUY+BOARD_MARGIN;
+const BOARD_EDGE_PRICE=Math.round((BOARD_EDGE_BUY+BOARD_MARGIN)/BOARD_EDGE_PER); // m당 305원
 const boardVat=n=>Math.round(n*0.1);
 
 // ===== 보드사업부: 보드 유통 견적서 =====
@@ -2206,20 +2212,35 @@ function boardFind(name){return BOARD_PRICES.find(p=>p.name===name);}
 function boardUnit(it){return it.kind==='edge'?BOARD_EDGE_PRICE:((boardFind(it.name)||{}).price||0);}
 function boardLine(it){
   const unit=boardUnit(it),qty=Math.max(0,+it.qty||0);
-  const supply=Math.round(unit*qty),vat=Math.round(boardVat(unit)*qty);
+  const supply=Math.round(unit*qty),vat=boardVat(supply);
   return {unit,qty,supply,vat,total:supply+vat};
 }
 function boardUnitLabel(it){return it.kind==='edge'?BOARD_EDGE_UNIT:'장';}
+function boardDocName(it){return it.kind==='edge'?`${BOARD_EDGE_SPEC} 한솔 ${it.name} 엣지`:`한솔 ${it.name} [${BOARD_SPEC}]`;}
+function boardDocQty(it){const q=+it.qty||0;return q.toLocaleString()+(it.kind==='edge'?'M':'EA');}
+// 금액을 한글로 (예: 1,117,350 → 일백일십일만칠천삼백오십)
+function numKor(n){
+  n=Math.round(n);if(!n)return '영';
+  const d=['','일','이','삼','사','오','육','칠','팔','구'],u=['천','백','십',''],g=['','만','억','조'];
+  let out='',gi=0;
+  while(n>0){
+    const part=n%10000;n=Math.floor(n/10000);
+    if(part){const ds=String(part).padStart(4,'0');let t='';for(let k=0;k<4;k++){const v=+ds[k];if(v)t+=d[v]+u[k];}out=t+g[gi]+out;}
+    gi++;
+  }
+  return out;
+}
 function addBoardItem(kind){
   const last=boardItems[boardItems.length-1];
   boardItems.forEach(x=>x.open=false);
-  boardItems.push({id:++boardCnt,kind:kind||'board',name:last?last.name:BOARD_PRICES[0].name,qty:1,open:true});
+  boardItems.push({id:++boardCnt,kind:kind||'board',name:last?last.name:BOARD_PRICES[0].name,qty:kind==='edge'?100:1,open:true});
   renderBoardItems();
 }
 function removeBoardItem(i){boardItems.splice(i,1);renderBoardItems();}
 function toggleBoardItem(i){boardItems[i].open=!boardItems[i].open;renderBoardItems();}
 function setBoardItem(i,k,v){
   const it=boardItems[i];if(!it)return;
+  if(k==='kind'&&v!==it.kind)it.qty=v==='edge'?100:1;
   it[k]=v;
   renderBoardItems();
 }
@@ -2257,10 +2278,10 @@ function renderBoardItems(){
         </div>
         <select class="dg-sel" onchange="setBoardItem(${i},'name',this.value)">${opts(it.name,it.kind==='edge')}</select>
         <div class="dg-lbl">수량 (${unitLbl})</div>
-        <input class="dg-qty" type="number" step="1" min="0" inputmode="numeric" value="${it.qty||0}" onchange="setBoardItem(${i},'qty',parseFloat(this.value)||0)">
-        <div class="dg-chips">${[1,2,3,5,10,15,20,30,50,100].map(a=>`<button type="button" class="${a===it.qty?'on':''}" onclick="setBoardItem(${i},'qty',${a})">${a}</button>`).join('')}</div>
+        <input class="dg-qty" type="number" step="${it.kind==='edge'?10:1}" min="0" inputmode="numeric" value="${it.qty||0}" onchange="setBoardItem(${i},'qty',parseFloat(this.value)||0)">
+        <div class="dg-chips">${(it.kind==='edge'?[50,100,150,200,300,400,500,600,800,1000]:[1,2,3,5,10,15,20,30,50,100]).map(a=>`<button type="button" class="${a===it.qty?'on':''}" onclick="setBoardItem(${i},'qty',${a})">${a}</button>`).join('')}</div>
         <div class="bq-calc">
-          <div><span>단가</span><b>${L.unit.toLocaleString()}원</b></div>
+          <div><span>단가</span><b>${L.unit.toLocaleString()}원${it.kind==='edge'?'/m':''}</b></div>
           <div><span>공급가액</span><b>${L.supply.toLocaleString()}원</b></div>
           <div><span>세액 (10%)</span><b>${L.vat.toLocaleString()}원</b></div>
           <div class="sum"><span>합계</span><b>${L.total.toLocaleString()}원</b></div>
@@ -2270,7 +2291,7 @@ function renderBoardItems(){
     return `<div class="dg">
       <div class="dg-head" onclick="toggleBoardItem(${i})" style="border-left-color:${BOARD_CAT_COLOR[cat]||'var(--br)'}">
         <div class="dg-no">${i+1}</div>
-        <div style="min-width:0"><div class="dg-name">${it.name}${it.kind==='edge'?' 엣지':''}${st.has(it.name)&&it.kind!=='edge'?' <span class="stk-b">재고</span>':''}</div><div class="dg-sub">${cat} · ${L.qty}${unitLbl} · ${L.unit.toLocaleString()}원</div></div>
+        <div style="min-width:0"><div class="dg-name">${it.name}${it.kind==='edge'?' 엣지':''}${st.has(it.name)&&it.kind!=='edge'?' <span class="stk-b">재고</span>':''}</div><div class="dg-sub">${cat} · ${L.qty.toLocaleString()}${unitLbl} · ${L.unit.toLocaleString()}원${it.kind==='edge'?'/m':''}</div></div>
         <div class="dg-amt">${L.supply.toLocaleString()}원</div>
         <svg class="pt-chev" style="${it.open?'transform:rotate(180deg)':''}" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </div>${body}
@@ -2290,67 +2311,88 @@ function resetBoardForm(){
   boardItems=[];boardCnt=0;renderBoardItems();
   Object.keys(KM.curSale).forEach(k=>{if(k.startsWith('보드|'))delete KM.curSale[k];});
 }
+function boardQuoteDoc(){
+  const rows=boardItems.filter(it=>boardLine(it).qty>0);
+  const client=document.getElementById('board-client').value||'(거래처명)';
+  const date=document.getElementById('board-date').value;
+  const site=(document.getElementById('board-site')?.value||'').trim();
+  const T=boardTotals(),C=BOARD_COMPANY;
+  const qtySum=rows.reduce((a,it)=>a+(+it.qty||0),0);
+  const bd='border:1px solid #9AA3AD';
+  const th=`${bd};background:#F1F3F5;font-weight:700;padding:6px 6px;font-size:12.5px;text-align:center`;
+  const td=`${bd};padding:5px 7px;font-size:12.5px;height:27px`;
+  const MIN_ROWS=16;
+  const body=rows.map((it,i)=>{const L=boardLine(it);return `<tr>
+      <td style="${td};text-align:center">${String(i+1).padStart(2,'0')}</td>
+      <td style="${td}">${boardDocName(it)}</td>
+      <td style="${td};text-align:right">${boardDocQty(it)}</td>
+      <td style="${td};text-align:right">${L.unit.toLocaleString()}</td>
+      <td style="${td};text-align:right">${L.supply.toLocaleString()}</td>
+      <td style="${td};text-align:right">${L.vat.toLocaleString()}</td></tr>`;}).join('')
+    +`<tr><td style="${td}"></td><td style="${td};text-align:center;font-weight:700;letter-spacing:4px">이 하 여 백</td><td style="${td}"></td><td style="${td}"></td><td style="${td}"></td><td style="${td}"></td></tr>`
+    +Array(Math.max(0,MIN_ROWS-rows.length-1)).fill(`<tr>${`<td style="${td}"></td>`.repeat(6)}</tr>`).join('');
+  const info=(k,v)=>v?`<tr><th style="${th};width:74px">${k}</th><td style="${td}">${v}</td></tr>`:'';
+  return `<div class="a3-page" style="width:794px;min-height:1123px;box-sizing:border-box;padding:46px 40px 40px;background:#fff;font-family:'Noto Sans KR',sans-serif;color:#111">
+    <div style="text-align:center;font-size:34px;font-weight:900;letter-spacing:22px;margin-bottom:24px;padding-left:22px">견 적 서</div>
+    <div style="display:flex;gap:14px;align-items:stretch;margin-bottom:12px">
+      <table style="flex:1;border-collapse:collapse">
+        ${info('견적일자',date)}
+        <tr><th style="${th};width:74px">수 신</th><td style="${td};font-size:15px;font-weight:800">${kmEsc(client)} 귀하</td></tr>
+        ${info('현장·배송지',site?kmEsc(site):'')}
+        <tr><td colspan="2" style="${td};height:auto;padding:10px 8px;font-size:13px">아래와 같이 견적합니다.</td></tr>
+      </table>
+      <table style="flex:1.15;border-collapse:collapse">${(()=>{
+        const sup=[['상 호',C.name],['대표자',C.ceo],['사업자번호',C.bizNo],['주 소',C.addr],['TEL/FAX',[C.tel,C.fax].filter(Boolean).join(' / ')]].filter(x=>x[1]);
+        return sup.map((x,i)=>`<tr>${i?'':`<th rowspan="${sup.length}" style="${th};width:26px;line-height:1.5">공<br>급<br>자</th>`}<th style="${th};width:74px">${x[0]}</th><td style="${td}">${x[1]}</td></tr>`).join('');
+      })()}</table>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;border:2px solid #111;padding:10px 16px;margin-bottom:10px;font-size:15px;font-weight:800">
+      <span>금 액 : ${numKor(T.total)}원 정</span><span>(₩ ${T.total.toLocaleString()}원) / VAT포함</span>
+    </div>
+    <table style="width:100%;border-collapse:collapse;table-layout:fixed">
+      <colgroup><col style="width:52px"><col><col style="width:84px"><col style="width:78px"><col style="width:96px"><col style="width:84px"></colgroup>
+      <thead><tr><th style="${th}">No.</th><th style="${th}">품목명(규격)</th><th style="${th}">수량<br><span style="font-weight:500;font-size:11px">(단위포함)</span></th><th style="${th}">단가</th><th style="${th}">공급가액</th><th style="${th}">부가세</th></tr></thead>
+      <tbody>${body}</tbody>
+    </table>
+    <table style="width:100%;border-collapse:collapse;margin-top:8px;table-layout:fixed">
+      <tr>
+        <th style="${th};width:60px">수량</th><td style="${td};text-align:right">${qtySum.toLocaleString()}</td>
+        <th style="${th};width:74px">공급가액</th><td style="${td};text-align:right">${T.supply.toLocaleString()}</td>
+        <th style="${th};width:54px">VAT</th><td style="${td};text-align:right">${T.vat.toLocaleString()}</td>
+        <th style="${th};width:54px">합계</th><td style="${td};text-align:right;font-weight:800">${T.total.toLocaleString()}</td>
+      </tr>
+    </table>
+    <div style="margin-top:16px;font-size:12.5px;line-height:1.9;color:#333">
+      ※ 단가는 VAT 별도이며 부가세는 따로 표시했습니다. · 보드 수량 EA(장), 엣지 수량 M(미터)<br>
+      ※ 선입금 후 출고 · ${C.bank} · 배송비 별도 협의
+    </div>
+  </div>`;
+}
 function calcBoardQuote(){
   const rows=boardItems.filter(it=>boardLine(it).qty>0);
   if(!rows.length){alert('보드나 엣지를 추가하고 수량을 넣어주세요');return;}
   const client=document.getElementById('board-client').value||'(거래처명)';
   const date=document.getElementById('board-date').value;
   const site=(document.getElementById('board-site')?.value||'').trim();
-  const T=boardTotals();
-  const tr=rows.map(it=>{
-    const p=boardFind(it.name)||{},L=boardLine(it);
-    return `<tr>
-      <td>${it.name}${it.kind==='edge'?' 엣지':''}<br><span style="font-size:11px;color:#64748B">${it.kind==='edge'?'엣지':p.cat||''}</span></td>
-      <td style="text-align:center">${L.qty}${boardUnitLabel(it)}</td>
-      <td style="text-align:right">${L.unit.toLocaleString()}</td>
-      <td style="text-align:right;font-weight:700">${L.supply.toLocaleString()}</td>
-      <td style="text-align:right">${L.vat.toLocaleString()}</td>
-    </tr>`;}).join('');
-  document.getElementById('board-preview-area').innerHTML=`
-    <div class="pv-wrap">
-      <div class="pv-title">견 적 서</div>
-      <div class="pv-info">
-        <div class="pv-row"><span class="pv-k">거래처</span><span class="pv-v bold">${kmEsc(client)} 귀하</span></div>
-        <div class="pv-row"><span class="pv-k">견적일</span><span class="pv-v">${date}</span></div>
-        ${site?`<div class="pv-row"><span class="pv-k">현장·배송지</span><span class="pv-v">${kmEsc(site)}</span></div>`:''}
-        <div class="pv-row"><span class="pv-k">품목</span><span class="pv-v">한솔보드 · 1장 기준</span></div>
-        <div class="pv-row"><span class="pv-k">합계금액</span><span class="pv-v bold" style="color:#E8630A">₩ ${T.total.toLocaleString()} (VAT 포함)</span></div>
-      </div>
-      <div class="pv-table-wrap"><table class="pv-table bq-table">
-        <thead><tr><th>품명</th><th>수량</th><th>단가</th><th>공급가액</th><th>세액</th></tr></thead>
-        <tbody>${tr}</tbody>
-        <tfoot>
-          <tr class="sub"><td colspan="3">공급가액 합계</td><td colspan="2">${T.supply.toLocaleString()}</td></tr>
-          <tr class="sub"><td colspan="3">세액 합계 (10%)</td><td colspan="2">${T.vat.toLocaleString()}</td></tr>
-          <tr><td colspan="3">합계금액</td><td colspan="2">${T.total.toLocaleString()}</td></tr>
-        </tfoot>
-      </table></div>
-      <div class="pv-bank"><div class="pv-bank-notice">⚠ &nbsp; 선 입 금 후 출 고</div>
-        <div class="pv-bank-body"><div class="pv-bank-num">332-135674-04-011</div>
-          <div class="pv-bank-info">기업은행 &nbsp;|&nbsp; 예금주: 주식회사 오션메이드</div></div></div>
-      <div style="font-size:10px;color:#7A8896;text-align:center;padding:6px 0">※ 단가는 VAT 별도 · 세액은 따로 표시 · 배송비 별도 협의 · ㈜오션메이드 041-534-7475</div>
-    </div>`;
-  saveSale({type:'보드',client,date,site,total:T.total,month:(date||'').slice(0,7)});
+  document.getElementById('board-preview-area').innerHTML=`<div class="a3-fit" style="overflow:hidden">${boardQuoteDoc()}</div>`;
+  saveSale({type:'보드',client,date,site,total:boardTotals().total,month:(date||'').slice(0,7)});
   document.getElementById('board-preview-ovl').classList.add('show');
+  ptFitPreview('board-preview-area');requestAnimationFrame(()=>ptFitPreview('board-preview-area'));
 }
 function closeBoardPreview(){document.getElementById('board-preview-ovl').classList.remove('show');}
-function doBoardPrint(){doDoorPrint('board-preview-area','보드 견적서');}
-async function saveBoardQuoteAsImage(btnEl){
-  const el=document.getElementById('board-preview-area');if(!el)return;
-  const origText=btnEl?btnEl.textContent:null;
-  if(btnEl){btnEl.textContent='⏳ 생성중...';btnEl.disabled=true;}
-  try{
-    const client=document.getElementById('board-client')?.value||'견적서';
-    const canvas=await html2canvas(el,{scale:2.5,backgroundColor:'#ffffff',useCORS:true,scrollY:0});
-    const link=document.createElement('a');
-    link.download=`오션메이드_보드견적서_${client}_${today()}.png`;
-    link.href=canvas.toDataURL('image/png');
-    document.body.appendChild(link);link.click();document.body.removeChild(link);
-  }catch(e){
-    alert('이미지 생성 중 오류가 발생했습니다: '+e.message);
-  }finally{
-    if(btnEl){btnEl.textContent=origText;btnEl.disabled=false;}
-  }
+function doBoardPrint(){
+  const page=document.querySelector('#board-preview-area .a3-page');if(!page)return;
+  const clone=page.cloneNode(true);clone.style.transform='none';
+  const win=window.open('','_blank','width=900,height=1000');
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>보드 견적서</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>@page{size:A4;margin:0}body{margin:0}</style>
+  </head><body>${clone.outerHTML}<\`+\`script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script></body></html>`);
+  win.document.close();
+}
+function saveBoardQuoteAsImage(btnEl){
+  const client=document.getElementById('board-client')?.value||'견적서';
+  saveShareAsImage('board-preview-area',`오션메이드_보드견적서_${client}`,btnEl);
 }
 // 보드 단가표
 function renderBoardPriceTable(){
@@ -2487,7 +2529,7 @@ function ptShowShare(ovlId,elId,brand,html){
 function showShareView(){ptShowShare('share-ovl','share-parea',ptBrandNow('door'));}
 function showHansolShareView(){showShareView();}
 function showFilmShareView(){ptShowShare('film-share-ovl','film-share-parea','film');}
-window.addEventListener('resize',()=>{ptFitPreview('share-parea');ptFitPreview('film-share-parea');});
+window.addEventListener('resize',()=>{ptFitPreview('share-parea');ptFitPreview('film-share-parea');ptFitPreview('board-preview-area');});
 function shareFileBaseName(){
   const b=shareBrand,B=PRICE_BRANDS[b],c=ptClient[B.scope];
   if(b==='board')return '한솔보드_유통'+(shareMode==='summary'?'_간단단가표':'_단가표')+(c?'_'+c:'');
@@ -2705,10 +2747,10 @@ const PRICE_BRANDS={
   },
   board:{
     scope:'board',title:'한솔보드 유통 단가표',short:'한솔보드',shareLine:'#1B3A5C',tiers:false,vat:true,
-    list:()=>BOARD_PRICES.concat([{name:'엣지 (보드 색상별)',cat:'엣지',price:BOARD_EDGE_PRICE}]),
+    list:()=>BOARD_PRICES.concat([{name:'ABS 엣지 (보드 색상별 · 1m)',cat:'엣지',price:BOARD_EDGE_PRICE}]),
     id:p=>p.name,
     catOrder:['시그니처','스페셜','엔트리','엣지'],
-    catLabel:{'엣지':'엣지 (1'+BOARD_EDGE_UNIT+')'},
+    catLabel:{'엣지':'엣지 (1m)'},
     catColor:BOARD_CAT_COLOR,
     sectionOpen:()=>boardPriceSectionOpen,price:p=>p.price,unit:'원',fromSuffix:'원',showType:false,
     note:'<b>VAT 별도</b> · 세액(10%)은 견적서에 따로 표시 · 보드 1장 기준 · 한솔보드 · 2026.12.02~'
