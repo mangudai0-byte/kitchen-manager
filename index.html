@@ -2497,7 +2497,7 @@ function ptShareHTML(brand){
   const foot=brand==='film'
     ?box('#FEF6EE','#E8C8A0','#3D6E8F','📋 단가는 <b>롤 단가(25m 단위)</b> 기준 · 25m 미만 절단 시 별도 단가 적용<br>📞 041-534-7475 · 기업은행 332-135674-04-011 (㈜오션메이드)')
       +box('#FFF0E8','#E8A070','#C04010','🔥 <b>방염 처리 시 +3,900원/m</b> 추가 적용<br>✅ 단가는 부가세 포함')
-    :B.vat?box('#EEF8EE','#A8D4A8','#2A6A2A','✅ <b>단가는 VAT 별도</b> · 세액(10%)은 견적서에 따로 표시 · 보드 1장 기준 · 배송비 별도 협의<br>📞 041-534-7475 · 기업은행 332-135674-04-011 (㈜오션메이드)')
+    :B.vat?box('#EEF8EE','#A8D4A8','#2A6A2A','✅ <b>단가는 VAT 별도</b> · 세액(10%)은 견적서에 따로 표시 · 보드 1장 기준 · 배송비 착불<br>📞 041-534-7475 · 기업은행 332-135674-04-011 (㈜오션메이드)')
     :box('#EEF8EE','#A8D4A8','#2A6A2A',`✅ <b>단가는 부가세 포함</b> · ${tierTxt} · 제로조인트 기준<br>📞 041-534-7475 · 기업은행 332-135674-04-011 (㈜오션메이드)`);
   return `<div class="a3-page" style="width:${A3_W}px;min-height:${A3_H}px;box-sizing:border-box;padding:44px 48px;background:#fff;font-family:'Noto Sans KR',sans-serif;display:flex;flex-direction:column">
     <div style="text-align:center;padding-bottom:18px;margin-bottom:22px;border-bottom:3px solid ${B.shareLine}">
@@ -2591,7 +2591,7 @@ function ptSummaryText(brand){
   if(client)lines.push(`${client} 전용`);
   ptSummaryData(brand).forEach(r=>lines.push(`· ${r.label} ${r.lo===r.hi?r.lo.toLocaleString():r.lo.toLocaleString()+'~'}원`+(B.vat&&r.lo===r.hi?` + 세액 ${boardVat(r.lo).toLocaleString()} = ${(r.lo+boardVat(r.lo)).toLocaleString()}원`:'')+(r.cat==='엣지'?'':` (${r.n}종)`)));
   if(B.shipNote)lines.push(`※ ${B.shipNote}`);
-  lines.push(B.vat?'배송비 별도 협의 · ㈜오션메이드 041-534-7475':'제로조인트 기준 · ㈜오션메이드 041-534-7475');
+  lines.push(B.vat?'배송비 착불 · ㈜오션메이드 041-534-7475':'제로조인트 기준 · ㈜오션메이드 041-534-7475');
   return lines.join('\n');
 }
 function showSummaryShare(scope){
