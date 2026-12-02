@@ -2121,7 +2121,7 @@ const BOARD_EDGE_BUY=25500;   // 100m 기준 매입가
 const BOARD_EDGE_PER=100;     // 엑셀 엣지 가격의 기준 길이(m)
 const BOARD_EDGE_UNIT='m';    // 엣지 수량 단위
 // 견적서 공급자 정보 (비어 있는 칸은 견적서에 안 나옴)
-const BOARD_COMPANY={name:'㈜오션메이드',ceo:'',bizNo:'',addr:'',tel:'041-534-7475',fax:'',bank:'기업은행 332-135674-04-011 (예금주: 주식회사 오션메이드)'};
+const BOARD_COMPANY={name:'㈜오션메이드',ceo:'',bizNo:'',addr:'',tel:'041-534-7475',fax:'',bankName:'기업은행',account:'332-135674-04-011',holder:'주식회사 오션메이드'};
 const BOARD_PRICES=[
   {name:'스모크브라운오크',cat:'시그니처',buy:69500},
   {name:'스모크그레이오크',cat:'시그니처',buy:69500},
@@ -2317,9 +2317,10 @@ function boardQuoteDoc(){
   const T=boardTotals(),C=BOARD_COMPANY;
   const qtySum=rows.reduce((a,it)=>a+(+it.qty||0),0);
   const bd='border:1px solid #9AA3AD';
-  const th=`${bd};background:#F1F3F5;font-weight:700;padding:6px 6px;font-size:12.5px;text-align:center`;
-  const td=`${bd};padding:5px 7px;font-size:12.5px;height:27px`;
-  const MIN_ROWS=16;
+  // 어르신들도 보기 쉽게 글씨를 크게
+  const th=`${bd};background:#F1F3F5;font-weight:800;padding:7px 6px;font-size:14.5px;text-align:center`;
+  const td=`${bd};padding:5px 8px;font-size:15px;height:31px`;
+  const MIN_ROWS=13;
   const body=rows.map((it,i)=>{const L=boardLine(it);return `<tr>
       <td style="${td};text-align:center">${String(i+1).padStart(2,'0')}</td>
       <td style="${td}">${boardDocName(it)}</td>
@@ -2344,8 +2345,11 @@ function boardQuoteDoc(){
         return sup.map((x,i)=>`<tr>${i?'':`<th rowspan="${sup.length}" style="${th};width:26px;line-height:1.5">공<br>급<br>자</th>`}<th style="${th};width:74px">${x[0]}</th><td style="${td}">${x[1]}</td></tr>`).join('');
       })()}</table>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;border:2px solid #111;padding:10px 16px;margin-bottom:10px;font-size:15px;font-weight:800">
-      <span>금 액 : ${numKor(T.total)}원 정</span><span>(₩ ${T.total.toLocaleString()}원) / VAT포함</span>
+    <div style="border:3px solid #111;padding:12px 18px;margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">
+        <span style="font-size:19px;font-weight:800">금 액 : ${numKor(T.total)}원 정</span>
+        <span style="font-size:26px;font-weight:900;color:#C0392B;white-space:nowrap">₩ ${T.total.toLocaleString()}원 <span style="font-size:16px;color:#111">(VAT포함)</span></span>
+      </div>
     </div>
     <table style="width:100%;border-collapse:collapse;table-layout:fixed">
       <colgroup><col style="width:52px"><col><col style="width:84px"><col style="width:78px"><col style="width:96px"><col style="width:84px"></colgroup>
@@ -2354,16 +2358,20 @@ function boardQuoteDoc(){
     </table>
     <table style="width:100%;border-collapse:collapse;margin-top:8px;table-layout:fixed">
       <tr>
-        <th style="${th};width:60px">수량</th><td style="${td};text-align:right">${qtySum.toLocaleString()}</td>
-        <th style="${th};width:74px">공급가액</th><td style="${td};text-align:right">${T.supply.toLocaleString()}</td>
-        <th style="${th};width:54px">VAT</th><td style="${td};text-align:right">${T.vat.toLocaleString()}</td>
-        <th style="${th};width:54px">합계</th><td style="${td};text-align:right;font-weight:800">${T.total.toLocaleString()}</td>
+        <th style="${th};width:56px">수량</th><td style="${td};text-align:right;width:62px">${qtySum.toLocaleString()}</td>
+        <th style="${th};width:80px">공급가액</th><td style="${td};text-align:right;width:112px">${T.supply.toLocaleString()}</td>
+        <th style="${th};width:50px">VAT</th><td style="${td};text-align:right;width:98px">${T.vat.toLocaleString()}</td>
+        <th style="${th};width:54px;font-size:17px">합계</th><td style="${td};text-align:right;font-weight:900;font-size:21px;color:#C0392B">${T.total.toLocaleString()}</td>
       </tr>
     </table>
-    <div style="margin-top:16px;font-size:12.5px;line-height:1.9;color:#333">
-      ※ 단가는 VAT 별도이며 부가세는 따로 표시했습니다. · 보드 수량 EA(장), 엣지 수량 M(미터)<br>
-      ※ 선입금 후 출고 · ${C.bank} · 배송비 별도 협의
+    <div style="margin-top:20px;border:3px solid #E8630A;border-radius:12px;overflow:hidden">
+      <div style="background:#E8630A;color:#fff;text-align:center;font-size:20px;font-weight:900;letter-spacing:10px;padding:9px">선 입 금 후 출 고</div>
+      <div style="padding:14px 18px 16px;text-align:center">
+        <div style="font-size:38px;font-weight:900;color:#E8630A;letter-spacing:2px;line-height:1.2">${C.account}</div>
+        <div style="font-size:19px;font-weight:700;color:#222;margin-top:6px">${C.bankName} &nbsp;|&nbsp; 예금주: ${C.holder}</div>
+      </div>
     </div>
+    <div style="margin-top:12px;text-align:center;font-size:16px;color:#333">배송비 별도 협의 · 문의 ${C.tel}</div>
   </div>`;
 }
 function calcBoardQuote(){
