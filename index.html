@@ -2114,12 +2114,12 @@ function doDoorPrint(areaId,title){
 
 // ===== 보드사업부: 한솔보드 유통 단가 (2026.12.02~) =====
 // 단가(공급가) = 매입가 + 마진 · 세액 = 단가의 10% (견적서에 따로 표시) · 1장 기준
-// 엣지는 보드 색상마다 있고 가격은 모두 같음 · m 단위로 판매
-// 엑셀의 엣지 매입가 25,500원은 100m 기준 (= m당 255원) → 판매가 (25,500+5,000)÷100 = m당 305원
+// 엣지는 보드 색상마다 있고 가격은 모두 같음 · 1롤(100m) 단위로 판매
+// 엣지 매입가 25,500원(1롤) + 마진 5,000원 = 1롤 30,500원
 const BOARD_MARGIN=5000;
-const BOARD_EDGE_BUY=25500;   // 100m 기준 매입가
-const BOARD_EDGE_PER=100;     // 엑셀 엣지 가격의 기준 길이(m)
-const BOARD_EDGE_UNIT='m';    // 엣지 수량 단위
+const BOARD_EDGE_BUY=25500;   // 1롤 매입가
+const BOARD_EDGE_ROLL_M=100;  // 1롤 = 100m
+const BOARD_EDGE_UNIT='롤';   // 엣지 수량 단위
 // 견적서 공급자 정보 (비어 있는 칸은 견적서에 안 나옴)
 const BOARD_COMPANY={name:'㈜오션메이드',ceo:'',bizNo:'',addr:'',tel:'041-534-7475',fax:'',bankName:'기업은행',account:'332-135674-04-011',holder:'주식회사 오션메이드'};
 const BOARD_PRICES=[
@@ -2199,7 +2199,7 @@ const BOARD_PRICES=[
   {name:'듄그레이',cat:'엔트리',buy:41500},
   {name:'그레이지',cat:'엔트리',buy:41500}
 ].map(p=>Object.assign(p,{price:p.buy+BOARD_MARGIN}));
-const BOARD_EDGE_PRICE=Math.round((BOARD_EDGE_BUY+BOARD_MARGIN)/BOARD_EDGE_PER); // m당 305원
+const BOARD_EDGE_PRICE=BOARD_EDGE_BUY+BOARD_MARGIN; // 1롤 30,500원
 const boardVat=n=>Math.round(n*0.1);
 
 // ===== 보드사업부: 보드 유통 견적서 =====
@@ -2215,7 +2215,10 @@ function boardLine(it){
 }
 function boardUnitLabel(it){return it.kind==='edge'?BOARD_EDGE_UNIT:'장';}
 function boardDocName(it){return it.kind==='edge'?`한솔 ${it.name} 엣지`:`한솔 ${it.name}`;} // 색상만 표시 (재질·규격·코드 없음)
-function boardDocQty(it){const q=+it.qty||0;return q.toLocaleString()+(it.kind==='edge'?'M':'EA');}
+// 견적서 표기: 엣지는 롤로 고르지만 수량은 m로 (2롤 → 200M), 단가도 m당 (30,500 ÷ 100 = 305)
+function boardDocQtyNum(it){const q=+it.qty||0;return it.kind==='edge'?q*BOARD_EDGE_ROLL_M:q;}
+function boardDocQty(it){return boardDocQtyNum(it).toLocaleString()+(it.kind==='edge'?'M':'EA');}
+function boardDocUnit(it){const u=boardUnit(it);return it.kind==='edge'?Math.round(u/BOARD_EDGE_ROLL_M*10)/10:u;}
 // 금액을 한글로 (예: 1,117,350 → 일백일십일만칠천삼백오십)
 function numKor(n){
   n=Math.round(n);if(!n)return '영';
@@ -2231,14 +2234,14 @@ function numKor(n){
 function addBoardItem(kind){
   const last=boardItems[boardItems.length-1];
   boardItems.forEach(x=>x.open=false);
-  boardItems.push({id:++boardCnt,kind:kind||'board',name:last?last.name:BOARD_PRICES[0].name,qty:kind==='edge'?100:1,open:true});
+  boardItems.push({id:++boardCnt,kind:kind||'board',name:last?last.name:BOARD_PRICES[0].name,qty:1,open:true});
   renderBoardItems();
 }
 function removeBoardItem(i){boardItems.splice(i,1);renderBoardItems();}
 function toggleBoardItem(i){boardItems[i].open=!boardItems[i].open;renderBoardItems();}
 function setBoardItem(i,k,v){
   const it=boardItems[i];if(!it)return;
-  if(k==='kind'&&v!==it.kind)it.qty=v==='edge'?100:1;
+  if(k==='kind'&&v!==it.kind)it.qty=1;
   it[k]=v;
   renderBoardItems();
 }
@@ -2275,11 +2278,11 @@ function renderBoardItems(){
           <div class="model-search-results" id="board-sr-${i}"></div>
         </div>
         <select class="dg-sel" onchange="setBoardItem(${i},'name',this.value)">${opts(it.name,it.kind==='edge')}</select>
-        <div class="dg-lbl">수량 (${unitLbl})</div>
-        <input class="dg-qty" type="number" step="${it.kind==='edge'?10:1}" min="0" inputmode="numeric" value="${it.qty||0}" onchange="setBoardItem(${i},'qty',parseFloat(this.value)||0)">
-        <div class="dg-chips">${(it.kind==='edge'?[50,100,150,200,300,400,500,600,800,1000]:[1,2,3,5,10,15,20,30,50,100]).map(a=>`<button type="button" class="${a===it.qty?'on':''}" onclick="setBoardItem(${i},'qty',${a})">${a}</button>`).join('')}</div>
+        <div class="dg-lbl">수량 (${unitLbl}${it.kind==='edge'?' · 1롤 = 100m':''})</div>
+        <input class="dg-qty" type="number" step="1" min="0" inputmode="numeric" value="${it.qty||0}" onchange="setBoardItem(${i},'qty',parseFloat(this.value)||0)">
+        <div class="dg-chips">${(it.kind==='edge'?[1,2,3,4,5,6,8,10,15,20]:[1,2,3,5,10,15,20,30,50,100]).map(a=>`<button type="button" class="${a===it.qty?'on':''}" onclick="setBoardItem(${i},'qty',${a})">${a}</button>`).join('')}</div>
         <div class="bq-calc">
-          <div><span>단가</span><b>${L.unit.toLocaleString()}원${it.kind==='edge'?'/m':''}</b></div>
+          <div><span>단가</span><b>${L.unit.toLocaleString()}원${it.kind==='edge'?'/롤':''}</b></div>
           <div><span>공급가액</span><b>${L.supply.toLocaleString()}원</b></div>
           <div><span>세액 (10%)</span><b>${L.vat.toLocaleString()}원</b></div>
           <div class="sum"><span>합계</span><b>${L.total.toLocaleString()}원</b></div>
@@ -2289,7 +2292,7 @@ function renderBoardItems(){
     return `<div class="dg">
       <div class="dg-head" onclick="toggleBoardItem(${i})" style="border-left-color:${BOARD_CAT_COLOR[cat]||'var(--br)'}">
         <div class="dg-no">${i+1}</div>
-        <div style="min-width:0"><div class="dg-name">${it.name}${it.kind==='edge'?' 엣지':''}${st.has(it.name)&&it.kind!=='edge'?' <span class="stk-b">재고</span>':''}</div><div class="dg-sub">${cat} · ${L.qty.toLocaleString()}${unitLbl} · ${L.unit.toLocaleString()}원${it.kind==='edge'?'/m':''}</div></div>
+        <div style="min-width:0"><div class="dg-name">${it.name}${it.kind==='edge'?' 엣지':''}${st.has(it.name)&&it.kind!=='edge'?' <span class="stk-b">재고</span>':''}</div><div class="dg-sub">${cat} · ${L.qty.toLocaleString()}${unitLbl}${it.kind==='edge'?` (${(L.qty*BOARD_EDGE_ROLL_M).toLocaleString()}m)`:''} · ${L.unit.toLocaleString()}원</div></div>
         <div class="dg-amt">${L.supply.toLocaleString()}원</div>
         <svg class="pt-chev" style="${it.open?'transform:rotate(180deg)':''}" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </div>${body}
@@ -2315,7 +2318,7 @@ function boardQuoteDoc(){
   const date=document.getElementById('board-date').value;
   const site=(document.getElementById('board-site')?.value||'').trim();
   const T=boardTotals(),C=BOARD_COMPANY;
-  const qtySum=rows.reduce((a,it)=>a+(+it.qty||0),0);
+  const qtySum=rows.reduce((a,it)=>a+boardDocQtyNum(it),0);
   const bd='border:1px solid #9AA3AD';
   // 어르신들도 보기 쉽게 글씨를 크게
   const th=`${bd};background:#F1F3F5;font-weight:800;padding:7px 6px;font-size:14.5px;text-align:center`;
@@ -2325,7 +2328,7 @@ function boardQuoteDoc(){
       <td style="${td};text-align:center">${String(i+1).padStart(2,'0')}</td>
       <td style="${td}">${boardDocName(it)}</td>
       <td style="${td};text-align:right">${boardDocQty(it)}</td>
-      <td style="${td};text-align:right">${L.unit.toLocaleString()}</td>
+      <td style="${td};text-align:right">${boardDocUnit(it).toLocaleString()}</td>
       <td style="${td};text-align:right">${L.supply.toLocaleString()}</td>
       <td style="${td};text-align:right">${L.vat.toLocaleString()}</td></tr>`;}).join('')
     +`<tr><td style="${td}"></td><td style="${td};text-align:center;font-weight:700;letter-spacing:4px">이 하 여 백</td><td style="${td}"></td><td style="${td}"></td><td style="${td}"></td><td style="${td}"></td></tr>`
@@ -2753,10 +2756,10 @@ const PRICE_BRANDS={
   },
   board:{
     scope:'board',title:'한솔보드 유통 단가표',short:'한솔보드',shareLine:'#1B3A5C',tiers:false,vat:true,
-    list:()=>BOARD_PRICES.concat([{name:'엣지 (보드 색상별 · 1m)',cat:'엣지',price:BOARD_EDGE_PRICE}]),
+    list:()=>BOARD_PRICES.concat([{name:'엣지 (보드 색상별 · 1롤 100m)',cat:'엣지',price:BOARD_EDGE_PRICE}]),
     id:p=>p.name,
     catOrder:['시그니처','스페셜','엔트리','엣지'],
-    catLabel:{'엣지':'엣지 (1m)'},
+    catLabel:{'엣지':'엣지 (1롤 = 100m)'},
     catColor:BOARD_CAT_COLOR,
     sectionOpen:()=>boardPriceSectionOpen,price:p=>p.price,unit:'원',fromSuffix:'원',showType:false,
     note:'<b>VAT 별도</b> · 세액(10%)은 견적서에 따로 표시 · 보드 1장 기준 · 한솔보드 · 2026.12.02~'
