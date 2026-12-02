@@ -2120,8 +2120,6 @@ const BOARD_MARGIN=5000;
 const BOARD_EDGE_BUY=25500;   // 100m 기준 매입가
 const BOARD_EDGE_PER=100;     // 엑셀 엣지 가격의 기준 길이(m)
 const BOARD_EDGE_UNIT='m';    // 엣지 수량 단위
-const BOARD_SPEC='MDF 18T(E0)'; // 보드 규격 (견적서 품목명에 표시)
-const BOARD_EDGE_SPEC='ABS';    // 엣지 재질 (견적서 품목명 앞에 표시)
 // 견적서 공급자 정보 (비어 있는 칸은 견적서에 안 나옴)
 const BOARD_COMPANY={name:'㈜오션메이드',ceo:'',bizNo:'',addr:'',tel:'041-534-7475',fax:'',bank:'기업은행 332-135674-04-011 (예금주: 주식회사 오션메이드)'};
 const BOARD_PRICES=[
@@ -2216,7 +2214,7 @@ function boardLine(it){
   return {unit,qty,supply,vat,total:supply+vat};
 }
 function boardUnitLabel(it){return it.kind==='edge'?BOARD_EDGE_UNIT:'장';}
-function boardDocName(it){return it.kind==='edge'?`${BOARD_EDGE_SPEC} 한솔 ${it.name} 엣지`:`한솔 ${it.name} [${BOARD_SPEC}]`;}
+function boardDocName(it){return it.kind==='edge'?`한솔 ${it.name} 엣지`:`한솔 ${it.name}`;} // 색상만 표시 (재질·규격·코드 없음)
 function boardDocQty(it){const q=+it.qty||0;return q.toLocaleString()+(it.kind==='edge'?'M':'EA');}
 // 금액을 한글로 (예: 1,117,350 → 일백일십일만칠천삼백오십)
 function numKor(n){
@@ -2747,7 +2745,7 @@ const PRICE_BRANDS={
   },
   board:{
     scope:'board',title:'한솔보드 유통 단가표',short:'한솔보드',shareLine:'#1B3A5C',tiers:false,vat:true,
-    list:()=>BOARD_PRICES.concat([{name:'ABS 엣지 (보드 색상별 · 1m)',cat:'엣지',price:BOARD_EDGE_PRICE}]),
+    list:()=>BOARD_PRICES.concat([{name:'엣지 (보드 색상별 · 1m)',cat:'엣지',price:BOARD_EDGE_PRICE}]),
     id:p=>p.name,
     catOrder:['시그니처','스페셜','엔트리','엣지'],
     catLabel:{'엣지':'엣지 (1m)'},
