@@ -2279,8 +2279,8 @@ function renderBoardItems(){
         </div>
         <select class="dg-sel" onchange="setBoardItem(${i},'name',this.value)">${opts(it.name,it.kind==='edge')}</select>
         <div class="dg-lbl">수량 (${unitLbl}${it.kind==='edge'?' · 1롤 = 100m':''})</div>
-        <input class="dg-qty" type="number" step="1" min="0" inputmode="numeric" value="${it.qty||0}" onchange="setBoardItem(${i},'qty',parseFloat(this.value)||0)">
-        <div class="dg-chips">${(it.kind==='edge'?[1,2,3,4,5,6,8,10,15,20]:[1,2,3,5,10,15,20,30,50,100]).map(a=>`<button type="button" class="${a===it.qty?'on':''}" onclick="setBoardItem(${i},'qty',${a})">${a}</button>`).join('')}</div>
+        <input class="dg-qty" type="number" step="1" min="0" inputmode="numeric" placeholder="수량 입력" value="${it.qty||''}" oninput="boardItems[${i}].qty=parseFloat(this.value)||0;updateBoardTotals()" onchange="setBoardItem(${i},'qty',parseFloat(this.value)||0)" onfocus="this.select()">
+
         <div class="bq-calc">
           <div><span>단가</span><b>${L.unit.toLocaleString()}원${it.kind==='edge'?'/롤':''}</b></div>
           <div><span>공급가액</span><b>${L.supply.toLocaleString()}원</b></div>
