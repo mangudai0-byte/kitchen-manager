@@ -1067,8 +1067,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--br);outline-offset:
 <!-- 보드사업부: 보드 단가표 -->
 <div class="tp" id="tp-board-price">
   <div class="th"><div class="th-row">
-    <div><div class="th-ttl">한솔보드 유통 단가표</div><div class="th-sub">VAT 별도 · 세액 10% 따로 표시</div></div>
-    <div style="display:flex;gap:6px"><button class="th-btn" onclick="showSummaryShare('board')">간단</button><button class="th-btn" onclick="showBoardShare()">공유</button></div>
+    <div><div class="th-ttl">한솔보드 단가표</div><div class="th-sub">VAT 별도 · 세액 10%</div></div>
+    <div style="display:flex;gap:6px"><button class="th-btn" onclick="showSummaryShare('board')">단순 단가표</button><button class="th-btn" onclick="showBoardShare()">상세 단가표</button></div>
   </div></div>
   <div class="container" style="padding-top:14px;padding-bottom:80px;">
     <div class="pt-client"><span>거래처</span><select id="board-client-sel" onchange="ptSetClient('board',this.value)"></select></div>
@@ -2541,7 +2541,7 @@ function showFilmShareView(){ptShowShare('film-share-ovl','film-share-parea','fi
 window.addEventListener('resize',()=>{ptFitPreview('share-parea');ptFitPreview('film-share-parea');ptFitPreview('board-preview-area');});
 function shareFileBaseName(){
   const b=shareBrand,B=PRICE_BRANDS[b],c=ptClient[B.scope];
-  if(b==='board')return '한솔보드_유통'+(shareMode==='summary'?'_간단단가표':'_단가표')+(c?'_'+c:'');
+  if(b==='board')return '한솔보드_유통'+(shareMode==='summary'?'_단순단가표':'_상세단가표')+(c?'_'+c:'');
   return B.short+(shareMode==='summary'?'_간단단가표_':'_생산도어_단가표_')+tierLabel(b,priceTier[b])+(c?'_'+c:'');
 }
 
@@ -2756,7 +2756,7 @@ const PRICE_BRANDS={
   },
   board:{
     scope:'board',title:'한솔보드 유통 단가표',short:'한솔보드',shareLine:'#1B3A5C',tiers:false,vat:true,
-    list:()=>BOARD_PRICES.concat([{name:'엣지 (보드 색상별 · 1롤 100m)',cat:'엣지',price:BOARD_EDGE_PRICE}]),
+    list:()=>BOARD_PRICES.concat([{name:'전 색상 동일',cat:'엣지',price:BOARD_EDGE_PRICE}]),
     id:p=>p.name,
     catOrder:['시그니처','스페셜','엔트리','엣지'],
     catLabel:{'엣지':'엣지 (1롤 = 100m)'},
