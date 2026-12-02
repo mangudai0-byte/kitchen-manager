@@ -665,6 +665,17 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--br);outline-offset:
 .stk-hint span{font-size:12px;opacity:.9}
 .stk-hint.ok{background:#EAF7EF;border:1.5px solid #A8D4A8;color:#1E7A48}
 .stk-hint.no{background:#FEF0E4;border:1.5px solid #F2B48A;color:#B5480C}
+.km-home-card.c-board .ic{background:#F6EEE6!important;}
+.bq-calc{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px;padding:12px;border-radius:12px;background:#F4F6F9}
+.bq-calc div{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--km-sub)}
+.bq-calc b{color:var(--km-text);font-variant-numeric:tabular-nums}
+.bq-calc .sum{grid-column:1/-1;border-top:1px solid #DCE2E8;padding-top:6px;margin-top:2px}
+.bq-calc .sum b{color:var(--br);font-size:15px}
+.bq-sum{display:flex;gap:8px;margin:4px 0 8px}
+.bq-sum div{flex:1;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:12px;background:#fff;border:1px solid #DCE6F2;font-size:13px;color:var(--km-sub)}
+.bq-sum b{color:var(--km-text);font-size:15px;font-variant-numeric:tabular-nums}
+.bq-table tfoot tr.sub td{background:#F4F6F9;color:#1B3A5C;font-weight:700;font-size:12px}
+.pt-row .p small.vat{display:block;text-align:right;font-size:11px;font-weight:600;color:var(--km-muted);margin:1px 0 0}
 .km-fold{background:var(--km-surface);border-radius:var(--km-r);margin-top:12px}
 .km-fold>summary{list-style:none;cursor:pointer;padding:16px 20px;font-size:14px;font-weight:600;color:var(--km-sub);display:flex;justify-content:space-between}
 .km-fold>summary::-webkit-details-marker{display:none}
@@ -722,6 +733,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--br);outline-offset:
     <button type="button" class="km-home-card c-door" onclick="kmGo('door')">
       <span class="ic">🚪</span>
       <span class="tx"><span class="t">생산도어</span><span class="d">생산도어 견적서 · 생산도어 단가표</span></span>
+      <span class="ch">›</span>
+    </button>
+    <button type="button" class="km-home-card c-board" onclick="kmGo('board')">
+      <span class="ic">🪵</span>
+      <span class="tx"><span class="t">보드사업부</span><span class="d">보드 유통 견적서 · 보드 단가표</span></span>
       <span class="ch">›</span>
     </button>
     <div class="card" style="margin-top:18px">
@@ -988,6 +1004,79 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--br);outline-offset:
 </div>
 </div>
 
+<!-- 보드사업부: 보드 견적서 -->
+<div class="tp" id="tp-board">
+  <div class="th"><div class="th-row"><div><div class="th-ttl">보드 유통 견적</div><div class="th-sub">한솔보드 · 공급가액·세액 따로 표시</div></div><button class="th-btn" onclick="openClientMgr('board')">거래처</button></div></div>
+  <div class="container" style="padding-top:14px;">
+    <div class="card">
+      <div class="card-header"><div class="icon">📋</div><h2>거래처 정보</h2></div>
+      <div class="card-body">
+        <div class="row2">
+          <div class="field"><label>거래처명</label>
+            <div style="position:relative">
+              <div id="board-client-display" onclick="toggleClientDrop('board')" style="width:100%;padding:11px 36px 11px 14px;border:2px solid var(--border);border-radius:10px;font-size:14px;font-family:inherit;background:white;cursor:pointer;color:var(--gray-500);position:relative">
+                <span id="board-client-display-text">-- 선택 --</span>
+                <span style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px">▾</span>
+              </div>
+              <div id="board-client-drop" style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;background:white;border:2px solid var(--pk-blue);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.15);z-index:200;max-height:320px;overflow-y:auto">
+                <div id="board-client-drop-list"></div>
+              </div>
+            </div>
+            <input type="hidden" id="board-client" value="">
+          </div>
+          <div class="field"><label>견적일</label><input id="board-date" type="date"></div>
+        </div>
+        <div class="field" style="margin-top:4px"><label>현장·배송지 <span style="font-weight:400;color:var(--km-muted)">· 선택</span></label><input id="board-site" type="text" placeholder="예: 천안 ○○아파트"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="icon">🪵</div><h2>보드 품목</h2></div>
+      <div class="card-body" style="padding:12px">
+        <div id="board-items-wrap"></div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="add-btn" style="flex:1" onclick="addBoardItem('board')">＋ 보드 추가</button>
+          <button class="add-btn" style="flex:1" onclick="addBoardItem('edge')">＋ 엣지 추가</button>
+        </div>
+      </div>
+    </div>
+    <div class="bq-sum">
+      <div><span>공급가액</span><b id="board-supply">0 원</b></div>
+      <div><span>세액 (10%)</span><b id="board-vat">0 원</b></div>
+    </div>
+    <div class="total-bar"><span class="lbl">합계 (VAT 포함)</span><span class="amt" id="board-total">0 원</span></div>
+    <div class="actions">
+      <button class="btn-rst" onclick="resetBoardForm()">초기화</button>
+      <button class="btn-pv" onclick="calcBoardQuote()">견적서 보기</button>
+    </div>
+  </div>
+</div>
+<div class="ovl" id="board-preview-ovl">
+  <div class="modal">
+    <div class="modal-bar">
+      <button class="cls-btn" onclick="closeBoardPreview()">‹ 뒤로</button>
+      <h3>보드 견적서</h3>
+      <button onclick="saveBoardQuoteAsImage(this)" style="height:34px;padding:0 12px;background:var(--om-orange);border:none;border-radius:7px;font-size:13px;color:white;font-weight:800;cursor:pointer;white-space:nowrap;flex-shrink:0;">저장</button>
+    </div>
+    <div class="parea" id="board-preview-area"></div>
+    <div style="display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--bd);background:white;position:sticky;bottom:0">
+      <button class="btn-pr" style="flex:1" onclick="doBoardPrint()">🖨 인쇄</button>
+    </div>
+  </div>
+</div>
+
+<!-- 보드사업부: 보드 단가표 -->
+<div class="tp" id="tp-board-price">
+  <div class="th"><div class="th-row">
+    <div><div class="th-ttl">한솔보드 유통 단가표</div><div class="th-sub">VAT 별도 · 세액 10% 따로 표시</div></div>
+    <div style="display:flex;gap:6px"><button class="th-btn" onclick="showSummaryShare('board')">간단</button><button class="th-btn" onclick="showBoardShare()">공유</button></div>
+  </div></div>
+  <div class="container" style="padding-top:14px;padding-bottom:80px;">
+    <div class="pt-client"><span>거래처</span><select id="board-client-sel" onchange="ptSetClient('board',this.value)"></select></div>
+    <div class="pt-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" id="board-search" placeholder="색상명 검색" oninput="renderBoardPriceTable()"></div>
+    <div id="board-price-content"></div>
+  </div>
+</div>
+
 <!-- 필름 단가표 탭 -->
 <div class="tp" id="tp-film-price">
   <div class="th"><div class="th-row">
@@ -1197,6 +1286,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--br);outline-offset:
       <div style="display:flex;margin-bottom:12px;border-bottom:2px solid var(--bd);">
         <button id="ctab-film" onclick="switchClientTab('film')" style="flex:1;padding:9px;border:none;border-bottom:3px solid var(--or);margin-bottom:-2px;background:none;font-size:13px;font-weight:700;color:var(--or);cursor:pointer;font-family:inherit;">🎨 필름</button>
         <button id="ctab-door" onclick="switchClientTab('door')" style="flex:1;padding:9px;border:none;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;font-size:13px;font-weight:600;color:var(--g5);cursor:pointer;font-family:inherit;">🚪 도어</button>
+        <button id="ctab-board" onclick="switchClientTab('board')" style="flex:1;padding:9px;border:none;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;font-size:13px;font-weight:600;color:var(--g5);cursor:pointer;font-family:inherit;">보드</button>
       </div>
       <div style="display:flex;gap:8px;margin-bottom:12px;">
         <input id="new-client" type="text" placeholder="새 거래처명" onkeydown="if(event.key==='Enter')saveClient(currentClientTab)" style="flex:1;padding:10px 13px;border:1.5px solid var(--bd);border-radius:8px;font-size:14px;font-family:inherit;outline:none;">
@@ -1745,7 +1835,7 @@ function deleteClient(name,type){
 }
 function switchClientTab(type){
   currentClientTab=type;
-  ['film','door'].forEach(t=>{
+  ['film','door','board'].forEach(t=>{
     const b=document.getElementById('ctab-'+t);if(!b)return;
     b.style.borderBottomColor=t===type?'var(--or)':'transparent';
     b.style.color=t===type?'var(--or)':'var(--g5)';
@@ -1753,7 +1843,7 @@ function switchClientTab(type){
   });
   refreshClientUI();
 }
-function openClientMgr(){document.getElementById('client-ovl').classList.add('show');refreshClientUI();}
+function openClientMgr(type){document.getElementById('client-ovl').classList.add('show');if(typeof type==='string')switchClientTab(type);else refreshClientUI();}
 function refreshClientUI(){
   const arr=loadClients(currentClientTab);
   const el=document.getElementById('client-chips');if(!el)return;
@@ -1799,35 +1889,30 @@ function moveClient(name,type,dir){
   refreshClientUI();refreshFilmDoorDrops();
 }
 function refreshFilmDoorDrops(){
-  ['film','door'].forEach(type=>{
-    const listId=type==='film'?'client-drop-list':'door-client-drop-list';
+  ['film','door','board'].forEach(type=>{
+    const listId=CLIENT_IDS[type]+'-drop-list';
     const el=document.getElementById(listId);if(!el)return;
     const arr=loadClients(type);
     el.innerHTML=arr.length===0?`<div style="padding:12px;text-align:center;font-size:13px;color:var(--g5)">거래처 없음</div>`
       :arr.map(c=>`<div class="cl-item" onclick="selectFilmDoorClient('${type}','${c.replace(/'/g,"\\'")}')"> ${c}</div>`).join('');
   });
 }
+const CLIENT_IDS={film:'client',door:'door-client',board:'board-client'}; // 거래처 고르기 칸 id 앞부분
+function closeClientDrops(){Object.values(CLIENT_IDS).forEach(p=>{const el=document.getElementById(p+'-drop');if(el)el.style.display='none';});}
 function toggleClientDrop(type){
-  const drop=document.getElementById(type==='film'?'client-drop':'door-client-drop');if(!drop)return;
+  const drop=document.getElementById(CLIENT_IDS[type]+'-drop');if(!drop)return;
   const isOpen=drop.style.display!=='none';
-  ['client-drop','door-client-drop'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
+  closeClientDrops();
   if(!isOpen)drop.style.display='block';
 }
 function selectFilmDoorClient(type,name){
-  if(type==='film'){
-    document.getElementById('client').value=name;
-    const t=document.getElementById('client-display-text');if(t){t.textContent=name;t.style.color='var(--g9)';}
-    const d=document.getElementById('client-drop');if(d)d.style.display='none';
-  }else{
-    document.getElementById('door-client').value=name;
-    const t=document.getElementById('door-client-display-text');if(t){t.textContent=name;t.style.color='var(--g9)';}
-    const d=document.getElementById('door-client-drop');if(d)d.style.display='none';
-  }
+  const pre=CLIENT_IDS[type];
+  document.getElementById(pre).value=name;
+  const t=document.getElementById(pre+'-display-text');if(t){t.textContent=name;t.style.color='var(--g9)';}
+  const d=document.getElementById(pre+'-drop');if(d)d.style.display='none';
 }
 document.addEventListener('click',e=>{
-  if(!e.target.closest('[id$="-drop"]')&&!e.target.closest('[id$="-display"]')){
-    ['client-drop','door-client-drop'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
-  }
+  if(!e.target.closest('[id$="-drop"]')&&!e.target.closest('[id$="-display"]'))closeClientDrops();
 });
 
 // ===== 도어 =====
@@ -2016,21 +2101,269 @@ function calcDoorQuote(){
   document.getElementById('door-preview-ovl').classList.add('show');
 }
 function closeDoorPreview(){document.getElementById('door-preview-ovl').classList.remove('show');}
-function doDoorPrint(){
-  const content=document.getElementById('door-preview-area').innerHTML;
+function doDoorPrint(areaId,title){
+  const content=document.getElementById(typeof areaId==='string'?areaId:'door-preview-area').innerHTML;
   const win=window.open('','_blank','width=420,height=900');
-  win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>생산도어 발주 견적서</title>
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${typeof title==='string'?title:'생산도어 발주 견적서'}</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
   <style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Noto Sans KR',sans-serif;background:white;max-width:480px;margin:0 auto}.pv-wrap{padding:18px 14px 24px}.pv-title{text-align:center;font-size:20px;font-weight:800;letter-spacing:6px;color:#1B3A5C;margin-bottom:12px;padding-bottom:10px;border-bottom:3px solid #1B3A5C}.pv-info{border:1.5px solid #DDD;border-radius:8px;overflow:hidden;margin-bottom:10px}.pv-row{display:flex;padding:8px 12px;border-bottom:1px solid #EEE;font-size:13px}.pv-row:last-child{border-bottom:none}.pv-k{color:#64748B;font-size:11px;min-width:56px}.pv-v{flex:1}.pv-v.bold{font-size:15px;font-weight:800}.pv-table-wrap{border:1.5px solid #DDD;border-radius:8px;overflow:hidden;margin-bottom:10px}.pv-table{width:100%;border-collapse:collapse;font-size:12px}.pv-table thead tr{background:#1B3A5C}.pv-table th{padding:8px 6px;color:white;font-size:11px}.pv-table th:first-child{text-align:left;padding-left:12px}.pv-table th:not(:first-child){text-align:right;padding-right:8px}.pv-table td{padding:9px 6px;border-bottom:1px solid #EEE}.pv-table td:first-child{text-align:left;padding-left:12px}.pv-table td:not(:first-child){text-align:right;padding-right:8px}.pv-table tfoot td{padding:10px 6px;background:#EEF2F6;border-top:2px solid #1B3A5C;font-weight:800}.pv-bank{border:2px solid #E8630A;border-radius:10px;overflow:hidden;margin-bottom:10px}.pv-bank-notice{background:#E8630A;color:white;text-align:center;padding:8px;font-size:13px;font-weight:800;letter-spacing:3px}.pv-bank-body{padding:10px 14px}.pv-bank-num{font-size:20px;font-weight:800;color:#1B3A5C;letter-spacing:1px}.pv-bank-info{font-size:12px;color:#555}button{display:none!important}@media print{body{padding:0}}</style>
+  <style>.bq-table tfoot tr.sub td{background:#F4F6F9;color:#1B3A5C;font-weight:700;font-size:12px}</style>
   </head><body>${content}<\`+\`script>window.onload=()=>window.print()<\/script></body></html>`);
   win.document.close();
 }
+
+// ===== 보드사업부: 한솔보드 유통 단가 (2026.12.02~) =====
+// 단가(공급가) = 매입가 + 마진 · 세액 = 단가의 10% (견적서에 따로 표시) · 1장 기준
+// 엣지는 보드 색상마다 있고 가격은 모두 같음
+const BOARD_MARGIN=5000;
+const BOARD_EDGE_BUY=25500;
+const BOARD_EDGE_UNIT='롤'; // 엣지 수량 단위
+const BOARD_PRICES=[
+  {name:'스모크브라운오크',cat:'시그니처',buy:69500},
+  {name:'스모크그레이오크',cat:'시그니처',buy:69500},
+  {name:'라우에리니아',cat:'시그니처',buy:69500},
+  {name:'라우에베니아',cat:'시그니처',buy:69500},
+  {name:'브레시아티크',cat:'시그니처',buy:69500},
+  {name:'엘리내추럴',cat:'시그니처',buy:69500},
+  {name:'엘리다크브라운',cat:'시그니처',buy:69500},
+  {name:'조슈아오가닉',cat:'시그니처',buy:69500},
+  {name:'앤그레이',cat:'시그니처',buy:69500},
+  {name:'몬세라트월넛',cat:'시그니처',buy:69500},
+  {name:'다다모스',cat:'시그니처',buy:69500},
+  {name:'다다포레스트',cat:'시그니처',buy:69500},
+  {name:'에버오크내추럴',cat:'시그니처',buy:69500},
+  {name:'에버오크베이지',cat:'시그니처',buy:69500},
+  {name:'에버오크토프',cat:'시그니처',buy:69500},
+  {name:'에버오크번그레이',cat:'시그니처',buy:69500},
+  {name:'조슈아라이트',cat:'시그니처',buy:69500},
+  {name:'베르겐오크',cat:'시그니처',buy:69500},
+  {name:'테네시월넛',cat:'시그니처',buy:69500},
+  {name:'테네시다크월넛',cat:'시그니처',buy:69500},
+  {name:'테네시오크',cat:'시그니처',buy:69500},
+  {name:'칼프브라운',cat:'시그니처',buy:69500},
+  {name:'칼프블랙',cat:'시그니처',buy:69500},
+  {name:'칼프그레이',cat:'시그니처',buy:69500},
+  {name:'내츄럴크랙오크',cat:'시그니처',buy:69500},
+  {name:'베이내추럴오크',cat:'시그니처',buy:69500},
+  {name:'메종라이트오크',cat:'시그니처',buy:69500},
+  {name:'플라스터화이트',cat:'시그니처',buy:69500},
+  {name:'플라스터크림',cat:'시그니처',buy:69500},
+  {name:'플라스터그레이',cat:'시그니처',buy:69500},
+  {name:'클레이크림',cat:'시그니처',buy:69500},
+  {name:'클레이포그',cat:'시그니처',buy:69500},
+  {name:'클레이샌드',cat:'시그니처',buy:69500},
+  {name:'콘크리트화이트',cat:'시그니처',buy:69500},
+  {name:'콘크리트크림',cat:'시그니처',buy:69500},
+  {name:'콘크리트샌드',cat:'시그니처',buy:69500},
+  {name:'로멘토수아',cat:'시그니처',buy:69500},
+  {name:'로멘토누아',cat:'시그니처',buy:69500},
+  {name:'페즈크림',cat:'시그니처',buy:69500},
+  {name:'페즈브라운',cat:'시그니처',buy:69500},
+  {name:'피케그레이',cat:'시그니처',buy:69500},
+  {name:'엘로이실버',cat:'시그니처',buy:69500},
+  {name:'바이브실버',cat:'시그니처',buy:69500},
+  {name:'크림화이트무',cat:'스페셜',buy:55500},
+  {name:'크림화이트유',cat:'스페셜',buy:55500},
+  {name:'퍼펙트화이트무',cat:'스페셜',buy:55500},
+  {name:'퍼펙트화이트유',cat:'스페셜',buy:55500},
+  {name:'샤인펄화이트',cat:'스페셜',buy:55500},
+  {name:'도브화이트',cat:'스페셜',buy:55500},
+  {name:'클린화이트',cat:'스페셜',buy:55500},
+  {name:'미카도화이트',cat:'스페셜',buy:55500},
+  {name:'안도크림',cat:'스페셜',buy:55500},
+  {name:'에크루그레이',cat:'스페셜',buy:55500},
+  {name:'젠화이트',cat:'스페셜',buy:55500},
+  {name:'포그그레이',cat:'스페셜',buy:55500},
+  {name:'샌드그레이무',cat:'스페셜',buy:55500},
+  {name:'샌드그레이유',cat:'스페셜',buy:55500},
+  {name:'새틴베이지',cat:'스페셜',buy:55500},
+  {name:'애쉬베이지',cat:'스페셜',buy:55500},
+  {name:'다크그레이',cat:'스페셜',buy:55500},
+  {name:'라이트그레이',cat:'스페셜',buy:55500},
+  {name:'모노그레이무',cat:'스페셜',buy:55500},
+  {name:'모노그레이유',cat:'스페셜',buy:55500},
+  {name:'로얄버건디',cat:'스페셜',buy:55500},
+  {name:'리치브라운무',cat:'스페셜',buy:55500},
+  {name:'리치브라운유',cat:'스페셜',buy:55500},
+  {name:'리유베이지',cat:'스페셜',buy:55500},
+  {name:'코멘트옐로우',cat:'스페셜',buy:55500},
+  {name:'미스트그린',cat:'스페셜',buy:55500},
+  {name:'마린블루',cat:'스페셜',buy:55500},
+  {name:'밀키화이트',cat:'엔트리',buy:41500},
+  {name:'실키화이트',cat:'엔트리',buy:41500},
+  {name:'에센셜베이지',cat:'엔트리',buy:41500},
+  {name:'듄그레이',cat:'엔트리',buy:41500},
+  {name:'그레이지',cat:'엔트리',buy:41500}
+].map(p=>Object.assign(p,{price:p.buy+BOARD_MARGIN}));
+const BOARD_EDGE_PRICE=BOARD_EDGE_BUY+BOARD_MARGIN;
+const boardVat=n=>Math.round(n*0.1);
+
+// ===== 보드사업부: 보드 유통 견적서 =====
+// 품목마다 공급가액(단가×수량)과 세액(10%)을 따로 계산하고, 견적서에도 따로 표시
+let boardItems=[],boardCnt=0;
+const BOARD_CAT_COLOR={'시그니처':'#1B3A5C','스페셜':'#7B5EA7','엔트리':'#2F7D4F','엣지':'#B5480C'};
+function boardFind(name){return BOARD_PRICES.find(p=>p.name===name);}
+function boardUnit(it){return it.kind==='edge'?BOARD_EDGE_PRICE:((boardFind(it.name)||{}).price||0);}
+function boardLine(it){
+  const unit=boardUnit(it),qty=Math.max(0,+it.qty||0);
+  const supply=Math.round(unit*qty),vat=Math.round(boardVat(unit)*qty);
+  return {unit,qty,supply,vat,total:supply+vat};
+}
+function boardUnitLabel(it){return it.kind==='edge'?BOARD_EDGE_UNIT:'장';}
+function addBoardItem(kind){
+  const last=boardItems[boardItems.length-1];
+  boardItems.forEach(x=>x.open=false);
+  boardItems.push({id:++boardCnt,kind:kind||'board',name:last?last.name:BOARD_PRICES[0].name,qty:1,open:true});
+  renderBoardItems();
+}
+function removeBoardItem(i){boardItems.splice(i,1);renderBoardItems();}
+function toggleBoardItem(i){boardItems[i].open=!boardItems[i].open;renderBoardItems();}
+function setBoardItem(i,k,v){
+  const it=boardItems[i];if(!it)return;
+  it[k]=v;
+  renderBoardItems();
+}
+let boardSearchMap={};
+function onBoardSearch(i,q){
+  q=(q||'').trim().toLowerCase();
+  const box=document.getElementById('board-sr-'+i);if(!box)return;
+  if(!q){box.classList.remove('show');box.innerHTML='';return;}
+  const st=ptStock('board');
+  const res=BOARD_PRICES.filter(p=>p.name.toLowerCase().includes(q)).slice(0,30);
+  boardSearchMap[i]=res;
+  box.innerHTML=res.length?res.map((p,j)=>`<div class="sr-item" onmousedown="event.preventDefault();pickBoardSearch(${i},${j})"><span>${p.name}</span><span style="font-size:11px;color:var(--g5)">${p.cat}${st.has(p.name)?' · 재고':''}</span></div>`).join('')
+    :'<div style="padding:10px;font-size:13px;color:var(--g5);text-align:center">검색 결과 없음</div>';
+  box.classList.add('show');
+}
+function pickBoardSearch(i,j){const p=(boardSearchMap[i]||[])[j];if(p)setBoardItem(i,'name',p.name);}
+function renderBoardItems(){
+  const wrap=document.getElementById('board-items-wrap');if(!wrap)return;
+  const st=ptStock('board');
+  const opts=(name,edge)=>['시그니처','스페셜','엔트리'].map(cat=>`<optgroup label="${cat}">`+
+    BOARD_PRICES.filter(p=>p.cat===cat).map(p=>`<option value="${kmEsc(p.name)}"${p.name===name?' selected':''}>${p.name}${!edge&&st.has(p.name)?' · 재고':''}</option>`).join('')+'</optgroup>').join('');
+  wrap.innerHTML=boardItems.length?boardItems.map((it,i)=>{
+    const p=boardFind(it.name)||{},L=boardLine(it),unitLbl=boardUnitLabel(it);
+    const cat=it.kind==='edge'?'엣지':(p.cat||'');
+    const body=it.open?`
+      <div class="dg-body">
+        <div class="dg-lbl">구분</div>
+        <div class="seg sm"><button type="button" class="${it.kind!=='edge'?'on':''}" onclick="setBoardItem(${i},'kind','board')">보드</button><button type="button" class="${it.kind==='edge'?'on':''}" onclick="setBoardItem(${i},'kind','edge')">엣지</button></div>
+        <div class="dg-lbl">색상</div>
+        <div style="position:relative">
+          <input type="text" class="model-search-input" placeholder="색상명으로 찾기" autocomplete="off"
+            oninput="onBoardSearch(${i},this.value)" onfocus="onBoardSearch(${i},this.value)"
+            onblur="setTimeout(()=&gt;{const b=document.getElementById('board-sr-${i}');if(b)b.classList.remove('show')},150)">
+          <div class="model-search-results" id="board-sr-${i}"></div>
+        </div>
+        <select class="dg-sel" onchange="setBoardItem(${i},'name',this.value)">${opts(it.name,it.kind==='edge')}</select>
+        <div class="dg-lbl">수량 (${unitLbl})</div>
+        <input class="dg-qty" type="number" step="1" min="0" inputmode="numeric" value="${it.qty||0}" onchange="setBoardItem(${i},'qty',parseFloat(this.value)||0)">
+        <div class="dg-chips">${[1,2,3,5,10,15,20,30,50,100].map(a=>`<button type="button" class="${a===it.qty?'on':''}" onclick="setBoardItem(${i},'qty',${a})">${a}</button>`).join('')}</div>
+        <div class="bq-calc">
+          <div><span>단가</span><b>${L.unit.toLocaleString()}원</b></div>
+          <div><span>공급가액</span><b>${L.supply.toLocaleString()}원</b></div>
+          <div><span>세액 (10%)</span><b>${L.vat.toLocaleString()}원</b></div>
+          <div class="sum"><span>합계</span><b>${L.total.toLocaleString()}원</b></div>
+        </div>
+        <button type="button" class="dg-del" onclick="removeBoardItem(${i})">삭제</button>
+      </div>`:'';
+    return `<div class="dg">
+      <div class="dg-head" onclick="toggleBoardItem(${i})" style="border-left-color:${BOARD_CAT_COLOR[cat]||'var(--br)'}">
+        <div class="dg-no">${i+1}</div>
+        <div style="min-width:0"><div class="dg-name">${it.name}${it.kind==='edge'?' 엣지':''}${st.has(it.name)&&it.kind!=='edge'?' <span class="stk-b">재고</span>':''}</div><div class="dg-sub">${cat} · ${L.qty}${unitLbl} · ${L.unit.toLocaleString()}원</div></div>
+        <div class="dg-amt">${L.supply.toLocaleString()}원</div>
+        <svg class="pt-chev" style="${it.open?'transform:rotate(180deg)':''}" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </div>${body}
+    </div>`;
+  }).join(''):'<div style="text-align:center;padding:20px;color:var(--g5);font-size:14px">아래 버튼으로 보드나 엣지를 추가하세요</div>';
+  updateBoardTotals();
+}
+function boardTotals(){
+  return boardItems.reduce((a,it)=>{const L=boardLine(it);a.supply+=L.supply;a.vat+=L.vat;a.total+=L.total;return a;},{supply:0,vat:0,total:0});
+}
+function updateBoardTotals(){
+  const T=boardTotals(),set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v.toLocaleString()+' 원';};
+  set('board-supply',T.supply);set('board-vat',T.vat);set('board-total',T.total);
+}
+function resetBoardForm(){
+  if(boardItems.length&&!confirm('초기화할까요?'))return;
+  boardItems=[];boardCnt=0;renderBoardItems();
+  Object.keys(KM.curSale).forEach(k=>{if(k.startsWith('보드|'))delete KM.curSale[k];});
+}
+function calcBoardQuote(){
+  const rows=boardItems.filter(it=>boardLine(it).qty>0);
+  if(!rows.length){alert('보드나 엣지를 추가하고 수량을 넣어주세요');return;}
+  const client=document.getElementById('board-client').value||'(거래처명)';
+  const date=document.getElementById('board-date').value;
+  const site=(document.getElementById('board-site')?.value||'').trim();
+  const T=boardTotals();
+  const tr=rows.map(it=>{
+    const p=boardFind(it.name)||{},L=boardLine(it);
+    return `<tr>
+      <td>${it.name}${it.kind==='edge'?' 엣지':''}<br><span style="font-size:11px;color:#64748B">${it.kind==='edge'?'엣지':p.cat||''}</span></td>
+      <td style="text-align:center">${L.qty}${boardUnitLabel(it)}</td>
+      <td style="text-align:right">${L.unit.toLocaleString()}</td>
+      <td style="text-align:right;font-weight:700">${L.supply.toLocaleString()}</td>
+      <td style="text-align:right">${L.vat.toLocaleString()}</td>
+    </tr>`;}).join('');
+  document.getElementById('board-preview-area').innerHTML=`
+    <div class="pv-wrap">
+      <div class="pv-title">견 적 서</div>
+      <div class="pv-info">
+        <div class="pv-row"><span class="pv-k">거래처</span><span class="pv-v bold">${kmEsc(client)} 귀하</span></div>
+        <div class="pv-row"><span class="pv-k">견적일</span><span class="pv-v">${date}</span></div>
+        ${site?`<div class="pv-row"><span class="pv-k">현장·배송지</span><span class="pv-v">${kmEsc(site)}</span></div>`:''}
+        <div class="pv-row"><span class="pv-k">품목</span><span class="pv-v">한솔보드 · 1장 기준</span></div>
+        <div class="pv-row"><span class="pv-k">합계금액</span><span class="pv-v bold" style="color:#E8630A">₩ ${T.total.toLocaleString()} (VAT 포함)</span></div>
+      </div>
+      <div class="pv-table-wrap"><table class="pv-table bq-table">
+        <thead><tr><th>품명</th><th>수량</th><th>단가</th><th>공급가액</th><th>세액</th></tr></thead>
+        <tbody>${tr}</tbody>
+        <tfoot>
+          <tr class="sub"><td colspan="3">공급가액 합계</td><td colspan="2">${T.supply.toLocaleString()}</td></tr>
+          <tr class="sub"><td colspan="3">세액 합계 (10%)</td><td colspan="2">${T.vat.toLocaleString()}</td></tr>
+          <tr><td colspan="3">합계금액</td><td colspan="2">${T.total.toLocaleString()}</td></tr>
+        </tfoot>
+      </table></div>
+      <div class="pv-bank"><div class="pv-bank-notice">⚠ &nbsp; 선 입 금 후 출 고</div>
+        <div class="pv-bank-body"><div class="pv-bank-num">332-135674-04-011</div>
+          <div class="pv-bank-info">기업은행 &nbsp;|&nbsp; 예금주: 주식회사 오션메이드</div></div></div>
+      <div style="font-size:10px;color:#7A8896;text-align:center;padding:6px 0">※ 단가는 VAT 별도 · 세액은 따로 표시 · 배송비 별도 협의 · ㈜오션메이드 041-534-7475</div>
+    </div>`;
+  saveSale({type:'보드',client,date,site,total:T.total,month:(date||'').slice(0,7)});
+  document.getElementById('board-preview-ovl').classList.add('show');
+}
+function closeBoardPreview(){document.getElementById('board-preview-ovl').classList.remove('show');}
+function doBoardPrint(){doDoorPrint('board-preview-area','보드 견적서');}
+async function saveBoardQuoteAsImage(btnEl){
+  const el=document.getElementById('board-preview-area');if(!el)return;
+  const origText=btnEl?btnEl.textContent:null;
+  if(btnEl){btnEl.textContent='⏳ 생성중...';btnEl.disabled=true;}
+  try{
+    const client=document.getElementById('board-client')?.value||'견적서';
+    const canvas=await html2canvas(el,{scale:2.5,backgroundColor:'#ffffff',useCORS:true,scrollY:0});
+    const link=document.createElement('a');
+    link.download=`오션메이드_보드견적서_${client}_${today()}.png`;
+    link.href=canvas.toDataURL('image/png');
+    document.body.appendChild(link);link.click();document.body.removeChild(link);
+  }catch(e){
+    alert('이미지 생성 중 오류가 발생했습니다: '+e.message);
+  }finally{
+    if(btnEl){btnEl.textContent=origText;btnEl.disabled=false;}
+  }
+}
+// 보드 단가표
+function renderBoardPriceTable(){
+  const sel=document.getElementById('board-client-sel');if(sel)sel.innerHTML=ptClientOptions('board');
+  ptRenderTable('board','board-price-content',(document.getElementById('board-search')?.value||'').toLowerCase());
+}
+function showBoardShare(){ptShowShare('share-ovl','share-parea','board');}
 
 // ===== 공유용 단가표 (예림·한솔·필름 공통) =====
 // A3 세로(297×420mm) 비율 페이지로 그림 · 긴 분류는 옆 칸으로 이어짐 (계속)
 // 선택한 거래처의 공개 품목만, 재고 보유 품목은 '재고' 표시
 const A3_W=1123,A3_H=1588;                 // A3 세로 비율 (1:1.414)
-const SHARE_COLS={yerim:3,hansol:3,film:5}; // 칸 수
+const SHARE_COLS={yerim:3,hansol:3,film:5,board:3}; // 칸 수
 function stkBadge(fs){return `<span style="display:inline-block;font-size:${Math.round(fs*.72)}px;font-weight:800;color:#fff;background:#1E9E5A;border-radius:4px;padding:0 ${Math.round(fs*.3)}px;margin-right:${Math.round(fs*.35)}px;line-height:1.5;vertical-align:${Math.round(fs*.08)}px">재고</span>`;}
 function ptShareHTML(brand){
   const B=PRICE_BRANDS[brand],tier=B.tiers?priceTier[brand]:null,client=ptClient[B.scope];
@@ -2099,7 +2432,7 @@ function ptShareHTML(brand){
       const type=B.showType&&p.type&&p.type!=='일반'?` <span style="font-size:${fs-3}px;color:#7A8896">${p.type}</span>`:'';
       out+=`<div style="height:${r}px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 ${pad}px;border-top:1px solid #EDF0F3;background:${st?'#EAF7EF':(zebra++%2?'#FAFBFC':'#fff')}">
         <span style="font-size:${fs}px;color:#16232E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">${st?stkBadge(fs):''}${p.name}${type}</span>
-        <span style="font-size:${fs+1}px;font-weight:800;color:${color};white-space:nowrap;flex-shrink:0">${B.price(p,tier).toLocaleString()}<span style="font-size:${fs-4}px;font-weight:400;color:#aaa">원</span></span>
+        <span style="font-size:${fs+1}px;font-weight:800;color:${color};white-space:nowrap;flex-shrink:0">${B.price(p,tier).toLocaleString()}<span style="font-size:${fs-4}px;font-weight:400;color:#aaa">원</span>${B.vat?`<span style="font-size:${fs-5}px;font-weight:500;color:#8B95A1;margin-left:4px">+세 ${boardVat(B.price(p,tier)).toLocaleString()}</span>`:''}</span>
       </div>`;
     });
     if(open)out+='</div>';
@@ -2113,13 +2446,14 @@ function ptShareHTML(brand){
   const foot=brand==='film'
     ?box('#FEF6EE','#E8C8A0','#3D6E8F','📋 단가는 <b>롤 단가(25m 단위)</b> 기준 · 25m 미만 절단 시 별도 단가 적용<br>📞 041-534-7475 · 기업은행 332-135674-04-011 (㈜오션메이드)')
       +box('#FFF0E8','#E8A070','#C04010','🔥 <b>방염 처리 시 +3,900원/m</b> 추가 적용<br>✅ 단가는 부가세 포함')
+    :B.vat?box('#EEF8EE','#A8D4A8','#2A6A2A','✅ <b>단가는 VAT 별도</b> · 세액(10%)은 견적서에 따로 표시 · 보드 1장 기준 · 배송비 별도 협의<br>📞 041-534-7475 · 기업은행 332-135674-04-011 (㈜오션메이드)')
     :box('#EEF8EE','#A8D4A8','#2A6A2A',`✅ <b>단가는 부가세 포함</b> · ${tierTxt} · 제로조인트 기준<br>📞 041-534-7475 · 기업은행 332-135674-04-011 (㈜오션메이드)`);
   return `<div class="a3-page" style="width:${A3_W}px;min-height:${A3_H}px;box-sizing:border-box;padding:44px 48px;background:#fff;font-family:'Noto Sans KR',sans-serif;display:flex;flex-direction:column">
     <div style="text-align:center;padding-bottom:18px;margin-bottom:22px;border-bottom:3px solid ${B.shareLine}">
-      <div style="font-size:38px;font-weight:900;color:#1B3A5C;letter-spacing:3px">${B.title}${tierTxt?` <span style="font-size:28px;color:#E8630A;letter-spacing:1px">(${tierTxt})</span>`:''}</div>
+      <div style="font-size:38px;font-weight:900;color:#1B3A5C;letter-spacing:3px">${B.title}${tierTxt||B.vat?` <span style="font-size:28px;color:#E8630A;letter-spacing:1px">(${tierTxt||'VAT 별도'})</span>`:''}</div>
       ${client?`<div style="font-size:24px;font-weight:800;color:#E8630A;margin-top:6px">${kmEsc(client)} 전용</div>`:''}
       <div style="display:flex;justify-content:center;gap:14px;margin-top:10px;font-size:17px;color:#5A6B7A">
-        <span>기준일: ${dateStr}</span>${sep}<span style="font-weight:700;color:#2A6A2A">VAT 포함</span>${sep}<span>㈜오션메이드</span>
+        <span>기준일: ${dateStr}</span>${sep}<span style="font-weight:700;color:#2A6A2A">${B.vat?'VAT 별도 · 세액 10%':'VAT 포함'}</span>${sep}<span>㈜오션메이드</span>
       </div>
       ${B.shipNote?`<div style="display:inline-block;margin-top:12px;padding:5px 22px;background:#FFF0E8;border:2px solid #E8A070;border-radius:30px;font-size:19px;font-weight:800;color:#C04010">🚚 ${B.shipNote}</div>`:''}
     </div>
@@ -2138,10 +2472,11 @@ function ptFitPreview(elId){
   fit.style.width=Math.floor(pw*s)+'px';fit.style.height=Math.ceil(page.offsetHeight*s)+'px';fit.style.margin='0 auto';
 }
 let shareMode='full'; // 'full' 전체 단가표 | 'summary' 등급별 간단 단가표
+let shareBrand='yerim'; // 공유 창에 띄운 단가표 (예림·한솔·보드)
 function ptShowShare(ovlId,elId,brand,html){
   const el=document.getElementById(elId);
   if(ovlId==='share-ovl'){
-    shareMode=html?'summary':'full';
+    shareMode=html?'summary':'full';shareBrand=brand;
     const cb=document.getElementById('share-copy-btn');if(cb)cb.style.display=html?'':'none';
   }
   el.innerHTML=`<div class="a3-fit" style="overflow:hidden">${html||ptShareHTML(brand)}</div>`;
@@ -2154,8 +2489,9 @@ function showHansolShareView(){showShareView();}
 function showFilmShareView(){ptShowShare('film-share-ovl','film-share-parea','film');}
 window.addEventListener('resize',()=>{ptFitPreview('share-parea');ptFitPreview('film-share-parea');});
 function shareFileBaseName(){
-  const b=ptBrandNow('door'),c=ptClient.door;
-  return PRICE_BRANDS[b].short+(shareMode==='summary'?'_간단단가표_':'_생산도어_단가표_')+tierLabel(b,priceTier[b])+(c?'_'+c:'');
+  const b=shareBrand,B=PRICE_BRANDS[b],c=ptClient[B.scope];
+  if(b==='board')return '한솔보드_유통'+(shareMode==='summary'?'_간단단가표':'_단가표')+(c?'_'+c:'');
+  return B.short+(shareMode==='summary'?'_간단단가표_':'_생산도어_단가표_')+tierLabel(b,priceTier[b])+(c?'_'+c:'');
 }
 
 // ===== 등급별 간단 단가표 (한솔: 시그니처·스페셜·엔트리 가격만, 휴대폰용) =====
@@ -2164,7 +2500,7 @@ function ptSummaryData(brand){
   const groups={};
   ptVisibleItems(brand).forEach(p=>{(groups[p.cat||'기타']=groups[p.cat||'기타']||[]).push(p);});
   return B.catOrder.filter(c=>groups[c]).map(cat=>{
-    const items=groups[cat],prices=items.map(p=>B.price(p,tier));
+    const items=groups[cat],prices=items.map(p=>B.price(p,B.tiers?tier:null));
     const lo=Math.min(...prices),hi=Math.max(...prices);
     return {cat,label:B.catLabel[cat]||cat,color:B.catColor[cat]||'#1B3A5C',n:items.length,lo,hi,
       stock:items.filter(p=>stock.has(B.id(p))).map(p=>p.name)};
@@ -2172,23 +2508,26 @@ function ptSummaryData(brand){
 }
 function ptSummaryHTML(brand){
   const B=PRICE_BRANDS[brand],tier=priceTier[brand],client=ptClient[B.scope],rows=ptSummaryData(brand);
+  const pill=B.tiers?tierLabel(brand,tier):'유통 단가 · VAT 별도';
+  const meta=B.vat?'VAT 별도 · 세액 10% · 보드 1장 기준':'VAT 포함 · 1장 기준 · 제로조인트';
   const now=new Date(),dateStr=`${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')}`;
   const won=(lo,hi)=>lo===hi?lo.toLocaleString():`${lo.toLocaleString()}~`;
   const cards=rows.map(r=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 26px;margin-bottom:14px;border-radius:18px;background:${r.color}12;border:2px solid ${r.color}33;border-left:12px solid ${r.color}">
       <div style="min-width:0">
         <div style="font-size:34px;font-weight:900;color:${r.color}">${r.label}</div>
-        <div style="font-size:17px;color:#5A6B7A;margin-top:4px">${r.n}종${r.stock.length?` · <span style="color:#1E7A48;font-weight:700">재고 ${r.stock.length}종</span>`:''}</div>
+        <div style="font-size:17px;color:#5A6B7A;margin-top:4px">${r.cat==='엣지'?'보드 색상별':r.n+'종'}${r.stock.length?` · <span style="color:#1E7A48;font-weight:700">재고 ${r.stock.length}종</span>`:''}</div>
         ${r.stock.length?`<div style="font-size:15px;color:#1E7A48;margin-top:4px;line-height:1.4">${r.stock.map(kmEsc).join(', ')}</div>`:''}
       </div>
-      <div style="font-size:48px;font-weight:900;color:${r.color};white-space:nowrap">${won(r.lo,r.hi)}<span style="font-size:22px;font-weight:700;color:#8B95A1;margin-left:2px">원</span></div>
+      <div style="text-align:right"><div style="font-size:48px;font-weight:900;color:${r.color};white-space:nowrap">${won(r.lo,r.hi)}<span style="font-size:22px;font-weight:700;color:#8B95A1;margin-left:2px">원</span></div>
+      ${B.vat&&r.lo===r.hi?`<div style="font-size:17px;color:#5A6B7A;margin-top:2px;white-space:nowrap">세액 ${boardVat(r.lo).toLocaleString()} · 합계 <b>${(r.lo+boardVat(r.lo)).toLocaleString()}</b>원</div>`:''}</div>
     </div>`).join('');
   // 휴대폰 사진 비율 4:5 (720×900) · 내용이 많으면 아래로 늘어남
   return `<div class="a3-page" style="width:720px;min-height:900px;box-sizing:border-box;padding:44px 34px 34px;background:#fff;font-family:'Noto Sans KR',sans-serif;display:flex;flex-direction:column;justify-content:space-between">
     <div style="text-align:center;margin-bottom:26px">
       <div style="font-size:32px;font-weight:900;color:#1B3A5C;letter-spacing:1px">${B.title.replace('단가표','단가')}</div>
-      <div style="display:inline-block;margin-top:10px;padding:4px 18px;border-radius:20px;background:#FFF0E8;color:#E8630A;font-size:20px;font-weight:800">${tierLabel(brand,tier)}</div>
+      <div style="display:inline-block;margin-top:10px;padding:4px 18px;border-radius:20px;background:#FFF0E8;color:#E8630A;font-size:20px;font-weight:800">${pill}</div>
       ${client?`<div style="font-size:22px;font-weight:800;color:#E8630A;margin-top:8px">${kmEsc(client)} 전용</div>`:''}
-      <div style="font-size:16px;color:#5A6B7A;margin-top:10px">기준일 ${dateStr} · <b style="color:#2A6A2A">VAT 포함</b> · 1장 기준 · 제로조인트</div>
+      <div style="font-size:16px;color:#5A6B7A;margin-top:10px">기준일 ${dateStr} · <b style="color:#2A6A2A">${meta}</b></div>
     </div>
     <div>${B.shipNote?`<div style="margin-bottom:16px;padding:14px 18px;border-radius:14px;background:#FFF0E8;border:2px solid #E8A070;font-size:19px;font-weight:800;color:#C04010;text-align:center">🚚 ${B.shipNote}</div>`:''}${cards||'<div style="text-align:center;padding:40px;color:#7A8896;font-size:20px">공개된 품목이 없습니다</div>'}</div>
     <div>
@@ -2197,19 +2536,19 @@ function ptSummaryHTML(brand){
 }
 function ptSummaryText(brand){
   const B=PRICE_BRANDS[brand],tier=priceTier[brand],client=ptClient[B.scope];
-  const lines=[`[${B.title.replace('단가표','단가')}] ${tierLabel(brand,tier)} · VAT 포함 · 1장 기준`];
+  const lines=[B.vat?`[${B.title.replace('단가표','단가')}] VAT 별도 · 1장 기준`:`[${B.title.replace('단가표','단가')}] ${tierLabel(brand,tier)} · VAT 포함 · 1장 기준`];
   if(client)lines.push(`${client} 전용`);
-  ptSummaryData(brand).forEach(r=>lines.push(`· ${r.label} ${r.lo===r.hi?r.lo.toLocaleString():r.lo.toLocaleString()+'~'}원 (${r.n}종)`));
+  ptSummaryData(brand).forEach(r=>lines.push(`· ${r.label} ${r.lo===r.hi?r.lo.toLocaleString():r.lo.toLocaleString()+'~'}원`+(B.vat&&r.lo===r.hi?` + 세액 ${boardVat(r.lo).toLocaleString()} = ${(r.lo+boardVat(r.lo)).toLocaleString()}원`:'')+(r.cat==='엣지'?'':` (${r.n}종)`)));
   if(B.shipNote)lines.push(`※ ${B.shipNote}`);
-  lines.push('제로조인트 기준 · ㈜오션메이드 041-534-7475');
+  lines.push(B.vat?'배송비 별도 협의 · ㈜오션메이드 041-534-7475':'제로조인트 기준 · ㈜오션메이드 041-534-7475');
   return lines.join('\n');
 }
-function showSummaryShare(){
-  const b=ptBrandNow('door');
+function showSummaryShare(scope){
+  const b=ptBrandNow(scope||'door');
   ptShowShare('share-ovl','share-parea',b,ptSummaryHTML(b));
 }
 async function copyShareText(btn){
-  const t=ptSummaryText(ptBrandNow('door'));
+  const t=ptSummaryText(shareBrand);
   let ok=false;
   try{await navigator.clipboard.writeText(t);ok=true;}catch(e){
     try{const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;left:-9999px';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove();}catch(e2){}
@@ -2304,7 +2643,8 @@ let priceManufacturer='yerim'; // 'yerim' | 'hansol'
 let priceTier={yerim:'std',hansol:'std'}; // 단가표·공유 이미지에 보여줄 단가
 let doorPriceSectionOpen={'매트':true,'글로시':false,'PP':false,'프레스티지 PP':false,'프레스티지 아크릴':false,'PVC (데코보드)':false,'PET':false,'MFB':false,'UV':false,'방염보드(MFB/MFC)':false};
 let hansolPriceSectionOpen={'시그니처':true,'스페셜':false,'엔트리':false};
-let ptClient={door:'',film:''}; // 단가표에서 고른 거래처 ('' = 공통)
+let boardPriceSectionOpen={'시그니처':true,'스페셜':false,'엔트리':false,'엣지':true};
+let ptClient={door:'',film:'',board:''}; // 단가표에서 고른 거래처 ('' = 공통)
 let ptEdit=null;                // 편집 중이면 {brand,scope,client,hid:Set,stock:Set}
 let ptShowHidden={};            // 닫힌 품목도 회색으로 보기
 
@@ -2363,6 +2703,16 @@ const PRICE_BRANDS={
     note:'제로조인트 기준 · 한솔 생산도어 · 2026.06.18~',
     shipNote:'재고 미보유 품목 5장 이하 주문 시 배송비 별도'
   },
+  board:{
+    scope:'board',title:'한솔보드 유통 단가표',short:'한솔보드',shareLine:'#1B3A5C',tiers:false,vat:true,
+    list:()=>BOARD_PRICES.concat([{name:'엣지 (보드 색상별)',cat:'엣지',price:BOARD_EDGE_PRICE}]),
+    id:p=>p.name,
+    catOrder:['시그니처','스페셜','엔트리','엣지'],
+    catLabel:{'엣지':'엣지 (1'+BOARD_EDGE_UNIT+')'},
+    catColor:BOARD_CAT_COLOR,
+    sectionOpen:()=>boardPriceSectionOpen,price:p=>p.price,unit:'원',fromSuffix:'원',showType:false,
+    note:'<b>VAT 별도</b> · 세액(10%)은 견적서에 따로 표시 · 보드 1장 기준 · 한솔보드 · 2026.12.02~'
+  },
   film:{
     scope:'film',title:'예림 인테리어필름 단가표',short:'필름',shareLine:'#E8630A',tiers:false,
     list:filmPriceItems,
@@ -2374,8 +2724,8 @@ const PRICE_BRANDS={
     note:'<b>롤단가</b> 25m 단위 · <b>절단단가</b> 25m 미만 · 1롤=25m · VAT 포함<br><b>방염 +3,900원/m</b> · 견적서에서 품목별 방염을 켜면 자동 계산'
   }
 };
-function ptBrandNow(scope){return scope==='film'?'film':(priceManufacturer==='hansol'?'hansol':'yerim');}
-function ptRender(brand){brand==='film'?renderFilmPriceTable():renderPriceTable();}
+function ptBrandNow(scope){return scope==='film'?'film':scope==='board'?'board':(priceManufacturer==='hansol'?'hansol':'yerim');}
+function ptRender(brand){brand==='film'?renderFilmPriceTable():brand==='board'?renderBoardPriceTable():renderPriceTable();}
 
 // ===== 거래처별 공개 품목 · 재고 표시 (공유값) =====
 // 'vis:<door|film>:<거래처>' = {브랜드:[닫은 품목 id…]}  ('vis:door:' = 공통)
@@ -2529,7 +2879,7 @@ function ptRenderTable(brand,elId,q){
         }
         const typeTag=B.showType&&x.p.type&&x.p.type!=='일반'?`<span class="t">${x.p.type}</span>`:'';
         const right=editing?`<button class="stk${x.st?' on':''}" onclick="ptToggleStock(${x.i},event)">재고</button>`
-          :`<span class="p">${B.price(x.p,tier).toLocaleString()}<small>${B.unit}</small></span>`;
+          :`<span class="p">${B.price(x.p,tier).toLocaleString()}<small>${B.unit}</small>${B.vat?`<small class="vat">+세 ${boardVat(B.price(x.p,tier)).toLocaleString()}</small>`:''}</span>`;
         html+=`<div class="pt-row${editing?' click':''}${x.off?' off':''}"${editing?` onclick="ptToggleItem(${x.i})"`:''}>
           <div>${editing?'<span class="chk">✓</span>':''}<span class="n">${x.p.name}</span>${typeTag}${!editing&&x.st?'<span class="stk-b">재고</span>':''}</div>${right}
         </div>`;
@@ -3492,7 +3842,7 @@ function kmRefreshUI(){
   try{if(KM.tab==='stock')renderStock()}catch(e){}
   try{if(KM.tab==='data')renderData()}catch(e){}
   try{if(KM.tab==='home')kmRenderHome()}catch(e){}
-  try{if(!ptEdit){if(KM.tab==='price')renderPriceTable();if(KM.tab==='film-price')renderFilmPriceTable();}}catch(e){}
+  try{if(!ptEdit){if(KM.tab==='price')renderPriceTable();if(KM.tab==='film-price')renderFilmPriceTable();if(KM.tab==='board-price')renderBoardPriceTable();}}catch(e){}
 }
 
 async function kmLoad(){
@@ -4057,12 +4407,13 @@ async function kmImportMargin(){
 // =====================================================================
 // ===== 로그인 · 시작 =====
 // =====================================================================
-const TABS=['home','margin','film','film-price','stock','data','door','price'];
+const TABS=['home','margin','film','film-price','stock','data','door','price','board','board-price'];
 // 업무별 하단 메뉴
 const KM_GROUPS={
   margin:[{k:'m-calc',l:'계산',i:'calc'},{k:'m-list',l:'목록',i:'list'},{k:'m-month',l:'월별',i:'cal'},{k:'m-comp',l:'업체별',i:'chart'},{k:'m-mgr',l:'담당자',i:'person'}],
   film:[{k:'film',l:'견적서',i:'doc'},{k:'film-price',l:'단가표',i:'table'},{k:'stock',l:'재고',i:'box'},{k:'data',l:'데이터',i:'chart'}],
-  door:[{k:'door',l:'견적서',i:'doc'},{k:'price',l:'단가표',i:'table'}]
+  door:[{k:'door',l:'견적서',i:'doc'},{k:'price',l:'단가표',i:'table'}],
+  board:[{k:'board',l:'견적서',i:'doc'},{k:'board-price',l:'단가표',i:'table'}]
 };
 const KM_ICONS={
   home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/>',
@@ -4076,7 +4427,7 @@ const KM_ICONS={
   cal:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h.01M12 14h.01M16.5 14h.01M7.5 17.5h.01M12 17.5h.01"/>'
 };
 function kmIcon(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(KM_ICONS[n]||'')+'</svg>'}
-function kmGroupOf(tab){if(tab==='margin')return'margin';if(['film','film-price','stock','data'].includes(tab))return'film';if(['door','price'].includes(tab))return'door';return'home'}
+function kmGroupOf(tab){if(tab==='margin')return'margin';if(['film','film-price','stock','data'].includes(tab))return'film';if(['door','price'].includes(tab))return'door';if(['board','board-price'].includes(tab))return'board';return'home'}
 let kmNavGroup=null;
 function kmRenderNav(){
   const nav=document.getElementById('bnav');if(!nav)return;
@@ -4095,7 +4446,7 @@ function kmNavClick(k){
   switchTab(k);
 }
 function kmGo(g){
-  if((g==='film'||g==='door')&&!kmCanFilm())return;
+  if((g==='film'||g==='door'||g==='board')&&!kmCanFilm())return;
   // 공사 마진은 항상 새 현장 입력 화면으로 (쓰다 만 새 현장은 그대로 이어서)
   if(g==='margin'){if(mgEditingId)mgNew();else{switchTab('margin');mgView('calc')}return}
   const last=kmLget('km-last-'+g);
@@ -4103,7 +4454,7 @@ function kmGo(g){
 }
 function switchTab(name){
   if(!TABS.includes(name))name='home';
-  if(!kmCanFilm()&&['film','door'].includes(kmGroupOf(name)))name='home';
+  if(!kmCanFilm()&&['film','door','board'].includes(kmGroupOf(name)))name='home';
   TABS.forEach(t=>{const p=document.getElementById('tp-'+t);if(p)p.style.display=t===name?'block':'none'});
   KM.tab=name;
   const g=kmGroupOf(name);if(g!=='home')kmLset('km-last-'+g,name);
@@ -4112,12 +4463,14 @@ function switchTab(name){
   if(name==='data')renderData();
   if(name==='price')renderPriceTable();
   if(name==='film-price')renderFilmPriceTable();
+  if(name==='board-price')renderBoardPriceTable();
+  if(name==='board')renderBoardItems();
   if(name==='stock')renderStock();
   if(name==='margin')mgRender();
   window.scrollTo(0,0);
 }
 function kmRenderHome(){
-  const cf=kmCanFilm();document.querySelectorAll('.km-home-card.c-film,.km-home-card.c-door').forEach(b=>b.hidden=!cf);
+  const cf=kmCanFilm();document.querySelectorAll('.km-home-card.c-film,.km-home-card.c-door,.km-home-card.c-board').forEach(b=>b.hidden=!cf);
   document.getElementById('home-hi').textContent=KM.cfg?.name?KM.cfg.name+'님, 안녕하세요':'안녕하세요';
   const me=KM.state.me;document.getElementById('km-syncinfo').dataset.org=me?(me.company+(me.admin?' · 관리자':'')):'';
   document.getElementById('km-myname').textContent=KM.cfg?.name||'';
@@ -4162,7 +4515,7 @@ function enterApp(){
 }
 function initAll(){
   const t=mgToday();
-  ['rdate','door-date'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=t;});
+  ['rdate','door-date','board-date'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=t;});
   filmSectionOpen={};
   FILM_PRICE_SECTIONS.forEach(s=>filmSectionOpen[s.key]=false);
   filmSectionOpen['solid']=true;
@@ -4172,6 +4525,7 @@ function initAll(){
   if(soCat){soCat.innerHTML=MODEL_KEYS.map(k=>`<option value="${k}">${MODEL_DB[k].name}</option>`).join('');updateStockOutModel();}
   if(!items.length)addItem();
   refreshFilmDoorDrops();renderDoorGroups();
+  if(!boardItems.length)addBoardItem('board');
 }
 window.addEventListener('load',function(){
   const cfg=kmLget('km-auth');
