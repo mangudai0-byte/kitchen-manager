@@ -3956,7 +3956,7 @@ function initChat(){}
 function askBot(){}
 
 function exportCsv(){
-  const s=loadSales();if(!s.length){kmToast('내보낼 견적 기록이 없습니다.',true);return}
+  const s=loadSales().filter(x=>x.type==='필름');if(!s.length){kmToast('내보낼 필름 견적 기록이 없습니다.',true);return}
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const csv='유형,거래처,날짜,금액,현장,작성자\n'+s.map(x=>[x.type,x.client,x.date,x.total||0,x.site||'',x.author||''].map(q).join(',')).join('\n');
   const a=document.createElement('a');
@@ -4382,23 +4382,23 @@ function mgInit(){
 // =====================================================================
 function kmRenderDataTop(){
   const el=document.getElementById('data-top');if(!el)return;
-  const sales=loadSales();
+  // 사업부끼리 섞지 않음: 필름사업부 데이터 탭에는 필름 견적만
+  const sales=loadSales().filter(s=>s.type==='필름');
   const ym=mgToday().slice(0,7);
   const month=sales.filter(s=>String(s.date||'').startsWith(ym));
   const sum=a=>a.reduce((t,s)=>t+Number(s.total||0),0);
-  const film=month.filter(s=>s.type==='필름'),door=month.filter(s=>s.type==='도어');
+  const film=month;
   const recent=sales.slice(0,15);
   const lc=kmLocalCounts();
   el.innerHTML=
   '<div class="card"><div class="card-header"><div class="icon">🧾</div><h2>견적 기록</h2><button class="km-btn" style="margin-left:auto;padding:5px 10px;font-size:12px" onclick="exportCsv()">CSV 내보내기</button></div><div class="card-body">'+
     '<div class="km-kv"><div><div class="l">이번 달 견적</div><div class="v">'+month.length+'건</div></div>'+
-    '<div><div class="l">필름</div><div class="v">'+kmWon(sum(film))+'</div></div>'+
-    '<div><div class="l">도어</div><div class="v">'+kmWon(sum(door))+'</div></div></div>'+
+    '<div><div class="l">이번 달 필름 견적 금액</div><div class="v">'+kmWon(sum(film))+'</div></div></div>'+
     (recent.length?'<table class="km-sales"><tbody>'+recent.map(s=>
-      '<tr><td style="width:44px"><span class="type-badge '+(s.type==='도어'?'tb-door':'tb-film')+'">'+kmEsc(s.type)+'</span></td>'+
+      '<tr>'+
       '<td>'+kmEsc(s.client)+'<small>'+kmEsc(s.date)+(s.site?' · '+kmEsc(s.site):'')+(s.author?' · '+kmEsc(s.author):'')+'</small></td>'+
       '<td class="amt">'+kmWon(s.total)+'</td></tr>').join('')+'</tbody></table>'
-    :'<div class="km-hint">필름·도어 견적서에서 “견적서 보기”를 누르면 여기에 모든 직원의 견적이 쌓입니다.</div>')+
+    :'<div class="km-hint">필름 견적서에서 “견적서 보기”를 누르면 여기에 모든 직원의 필름 견적이 쌓입니다.</div>')+
   '</div></div>'+
   '';
   const bot=document.getElementById('data-bottom');if(bot)bot.innerHTML=
