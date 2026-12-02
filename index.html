@@ -4463,7 +4463,7 @@ const TABS=['home','margin','film','film-price','stock','data','door','price','b
 const KM_GROUPS={
   margin:[{k:'m-calc',l:'계산',i:'calc'},{k:'m-list',l:'목록',i:'list'},{k:'m-month',l:'월별',i:'cal'},{k:'m-comp',l:'업체별',i:'chart'},{k:'m-mgr',l:'담당자',i:'person'}],
   film:[{k:'film',l:'견적서',i:'doc'},{k:'film-price',l:'단가표',i:'table'},{k:'stock',l:'재고',i:'box'},{k:'data',l:'데이터',i:'chart'}],
-  door:[{k:'door',l:'견적서',i:'doc'},{k:'price',l:'단가표',i:'table'}],
+  door:[{k:'price',l:'단가표',i:'table'},{k:'door',l:'견적서',i:'doc'}],
   board:[{k:'board',l:'견적서',i:'doc'},{k:'board-price',l:'단가표',i:'table'}]
 };
 const KM_ICONS={
@@ -4500,6 +4500,8 @@ function kmGo(g){
   if((g==='film'||g==='door'||g==='board')&&!kmCanFilm())return;
   // 공사 마진은 항상 새 현장 입력 화면으로 (쓰다 만 새 현장은 그대로 이어서)
   if(g==='margin'){if(mgEditingId)mgNew();else{switchTab('margin');mgView('calc')}return}
+  // 도어사업부는 항상 단가표부터
+  if(g==='door'){switchTab('price');return}
   const last=kmLget('km-last-'+g);
   switchTab(last&&kmGroupOf(last)===g?last:KM_GROUPS[g][0].k);
 }
