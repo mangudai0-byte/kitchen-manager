@@ -685,6 +685,22 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--br);outline-offset:
 .bs-q{display:flex;gap:14px;white-space:nowrap;font-size:13px;color:var(--km-sub)}
 .bs-q b{font-size:16px;color:var(--c,var(--br));font-variant-numeric:tabular-nums;margin-right:1px}
 .bs-q .zero b{color:#C4CAD1}.bs-q .zero{color:#C4CAD1}
+.fs-box{background:#fff;border:1px solid #E3E8EE;border-radius:16px;overflow:hidden}
+.fs-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--km-line);cursor:pointer;background:#fff}
+.fs-box .fs-row:first-child{border-top:none}
+.pt-sec .fs-row{border-top:1px solid var(--km-line)}
+.fs-row.low{background:#FFF8F5}
+.fs-main{flex:1;min-width:0}
+.fs-name{font-size:15px;font-weight:700;color:var(--km-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fs-sub{font-size:12px;color:var(--km-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fs-bar{height:5px;border-radius:3px;background:#EEF1F4;margin-top:6px;overflow:hidden}
+.fs-bar i{display:block;height:100%;border-radius:3px;background:var(--br)}
+.fs-row.low .fs-bar i{background:#E8630A}
+.fs-qty{flex-shrink:0;text-align:right;min-width:74px}
+.fs-qty b{font-size:22px;font-weight:900;color:var(--br);font-variant-numeric:tabular-nums}
+.fs-row.low .fs-qty b{color:#E8630A}
+.fs-qty span{font-size:13px;color:var(--km-sub);margin-left:1px}
+.fs-qty small{display:block;font-size:11.5px;color:var(--km-muted);margin-top:1px}
 .bs-rank{flex-shrink:0;width:26px;height:26px;border-radius:50%;background:#EEF1F4;color:var(--km-sub);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .bs-rank.top{background:var(--br);color:#fff}
 .bs-low{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#FDECEA;color:#C0392B;font-size:11px;font-weight:800;vertical-align:1px}
@@ -766,7 +782,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--br);outline-offset:
     </button>
     <button type="button" class="km-home-card c-film" onclick="kmGo('film')">
       <span class="ic">🎨</span>
-      <span class="tx"><span class="t">필름사업부</span><span class="d">필름 견적서 · 필름 단가표 · 재고 관리 · 데이터</span></span>
+      <span class="tx"><span class="t">필름사업부</span><span class="d">재고현황 · 필름 견적서 · 필름 단가표 · 데이터</span></span>
       <span class="ch">›</span>
     </button>
     <button type="button" class="km-home-card c-mg" onclick="kmGo('margin')">
@@ -1217,20 +1233,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--br);outline-offset:
 <!-- 재고관리 탭 -->
 <div class="tp" id="tp-stock">
   <div class="th"><div class="th-row">
-    <div class="th-av">📦</div>
-    <div><div class="th-ttl">재고 관리</div><div class="th-sub">필름 절단 재고 현황</div></div>
-    <button class="th-btn" onclick="openStockAdd('in')" style="background:var(--gn);border-color:var(--gn);margin-right:4px;">📥 입고</button>
-    <button class="th-btn" onclick="openStockAdd('out')" style="background:var(--or);border-color:var(--or);">📤 출고</button>
+    <div><div class="th-ttl">필름 재고현황</div><div class="th-sub">예림 인테리어필름 · 1롤 = 25m</div></div>
+    <div style="display:flex;gap:6px"><button class="th-btn" onclick="openStockAdd('in')">입고</button><button class="th-btn" onclick="openStockAdd('out')">출고</button></div>
   </div></div>
   <div class="container" style="padding-top:14px;padding-bottom:80px;">
-    <!-- 검색 -->
-    <div style="position:relative;margin-bottom:12px;">
-      <input type="text" id="stock-search" placeholder="색상명 검색..." oninput="renderStock()" style="width:100%;padding:10px 14px 10px 36px;border:1.5px solid var(--bd);border-radius:10px;font-size:14px;font-family:inherit;outline:none;background:white;">
-      <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;">🔍</span>
-    </div>
-    <!-- 재고 부족 경고 -->
-    <div id="stock-alert-wrap"></div>
-    <!-- 재고 목록 -->
+    <div class="bs-summary" id="fs-summary"></div>
+    <div class="seg" style="margin-bottom:8px"><button id="fss-qty" class="on" onclick="setFsSort('qty')">많이 남은 순</button><button id="fss-cat" onclick="setFsSort('cat')">분류별</button></div>
+    <div class="seg" style="margin-bottom:10px"><button id="fsf-has" class="on" onclick="setFsFilter('has')">재고 있음</button><button id="fsf-low" onclick="setFsFilter('low')">부족</button><button id="fsf-all" onclick="setFsFilter('all')">전체</button></div>
+    <div class="pt-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" id="stock-search" placeholder="색상명·품번 검색" oninput="renderStock()"></div>
     <div id="stock-list"></div>
   </div>
 </div>
@@ -3994,89 +4004,68 @@ function toggleStockCat(cat){
   renderStock();
 }
 
+// 필름 재고현황: 많이 남은 순(기본) / 분류별 · 재고 있음 / 부족 / 전체
+let fsSort='qty',fsFilter='has';
+function setFsSort(k){fsSort=k;renderStock();}
+function setFsFilter(f){fsFilter=f;renderStock();}
+function fsRollText(q){const r=Math.floor(q/ROLL_M+1e-9),m=rnd1(q-r*ROLL_M);return r?(r+'롤'+(m>0?' + '+m+'m':'')):(m+'m');}
 function renderStock(){
   const arr=loadStock();
-  const q=(document.getElementById('stock-search')?.value||'').toLowerCase();
-  const filtered=arr.filter(s=>!q||s.modelName.toLowerCase().includes(q)||(s.catName||'').includes(q));
-
-  const warns=arr.filter(s=>s.qty>0&&s.qty<=s.warn);
-  const alertWrap=document.getElementById('stock-alert-wrap');
-  if(alertWrap){
-    if(warns.length>0){
-      alertWrap.innerHTML='<div style="background:#FEF0E4;border:1.5px solid var(--or);border-radius:10px;padding:10px 13px;margin-bottom:10px;">'
-        +'<div style="font-size:12px;font-weight:800;color:var(--or);margin-bottom:4px;">⚠️ 재고 부족 '+warns.length+'종</div>'
-        +warns.map(s=>'<div style="font-size:11px;color:var(--g7);padding:1px 0;">• '+s.modelName+' — <b>'+qtyToRollMeter(s.qty)+'</b></div>').join('')
-        +'</div>';
-    } else {
-      alertWrap.innerHTML='';
-    }
+  const q=(document.getElementById('stock-search')?.value||'').trim().toLowerCase();
+  const isLow=s=>s.qty>0&&s.qty<=s.warn;
+  const total=rnd1(arr.reduce((a,s)=>a+(+s.qty||0),0));
+  const has=arr.filter(s=>s.qty>0),low=arr.filter(isLow);
+  const sum=document.getElementById('fs-summary');
+  if(sum)sum.innerHTML=`
+    <div><span>총 재고</span><b>${total.toLocaleString()}m</b><small>약 ${rnd1(total/ROLL_M)}롤</small></div>
+    <div><span>색상</span><b>${has.length}개</b><small>재고 있는 색상</small></div>
+    <div class="${low.length?'warn':''}" onclick="setFsFilter('low')" style="cursor:pointer"><span>부족</span><b>${low.length}개</b><small>부족 기준 이하</small></div>`;
+  ['qty','cat'].forEach(k=>{const b=document.getElementById('fss-'+k);if(b)b.classList.toggle('on',fsSort===k);});
+  ['has','low','all'].forEach(f=>{const b=document.getElementById('fsf-'+f);if(b)b.classList.toggle('on',fsFilter===f);});
+  const el=document.getElementById('stock-list');if(!el)return;
+  if(!arr.length){
+    el.innerHTML='<div class="pt-empty">등록된 재고가 없어요.<br>위 [입고]로 색상을 등록하세요.</div>';return;
   }
-
-  const el=document.getElementById('stock-list');
-  if(!el)return;
-
-  if(arr.length===0){
-    el.innerHTML='<div style="text-align:center;padding:60px 20px;color:var(--g5);">'
-      +'<div style="font-size:40px;margin-bottom:12px">📦</div>'
-      +'<div style="font-size:15px;font-weight:700;margin-bottom:6px">등록된 재고가 없어요</div>'
-      +'<div style="font-size:13px">상단 [📥 입고] 버튼으로 색상을 등록하세요</div></div>';
-    return;
-  }
-  if(filtered.length===0){
-    el.innerHTML='<div style="text-align:center;padding:24px;color:var(--g5)">검색 결과 없음</div>';
-    return;
-  }
-
-  // 카테고리별 그룹
-  const groups={};
-  filtered.forEach(function(s){
-    const cat=s.catName||s.cat||'기타';
-    if(!groups[cat])groups[cat]=[];
-    groups[cat].push(s);
+  const list=arr.filter(s=>{
+    if(q)return s.modelName.toLowerCase().includes(q)||(s.catName||'').toLowerCase().includes(q);
+    if(fsFilter==='has')return s.qty>0;
+    if(fsFilter==='low')return isLow(s);
+    return true;
   });
-
-  // 첫 로드 시 첫 카테고리만 열기
-  Object.keys(groups).forEach(function(cat,i){
-    if(stockCatOpen[cat]===undefined) stockCatOpen[cat]=(i===0);
-  });
-
+  if(!list.length){el.innerHTML=`<div class="pt-empty">${q?'검색 결과 없음':fsFilter==='low'?'부족한 색상이 없어요':'재고가 있는 색상이 없어요'}</div>`;return;}
+  const max=Math.max(...list.map(s=>+s.qty||0),1);
+  const row=(s,i)=>{
+    const lo=isLow(s),pct=Math.max(2,Math.round((+s.qty||0)/max*100));
+    return `<div class="fs-row${lo?' low':''}" onclick="showStockDetail(${s.id})">
+      ${i!=null?`<span class="bs-rank${i<3&&s.qty>0?' top':''}">${i+1}</span>`:''}
+      <div class="fs-main">
+        <div class="fs-name">${kmEsc(s.modelName)}${lo?'<span class="bs-low">부족</span>':''}</div>
+        <div class="fs-sub">${kmEsc(s.catName||'')} · ${piecesLabel(stockPieces(s))}</div>
+        <div class="fs-bar"><i style="width:${pct}%"></i></div>
+      </div>
+      <div class="fs-qty"><b>${rnd1(s.qty).toLocaleString()}</b><span>m</span>${(+s.qty||0)>=ROLL_M?`<small>${fsRollText(+s.qty||0)}</small>`:''}</div>
+    </div>`;
+  };
   let html='';
-  Object.entries(groups).forEach(function([cat,items]){
-    const isOpen=q?true:(stockCatOpen[cat]===true);
-    const lowCount=items.filter(function(s){return s.qty<=s.warn;}).length;
-
-    html+='<div style="margin-bottom:6px;border:1.5px solid var(--bd);border-radius:10px;overflow:hidden;box-shadow:var(--sh);">';
-    html+='<div onclick="toggleStockCat(decodeURIComponent(this.dataset.cat))" data-cat="'+encodeURIComponent(cat)+'" style="background:var(--br);padding:9px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;">';
-    html+='<div style="display:flex;align-items:center;gap:8px;">';
-    html+='<span style="font-size:13px;font-weight:800;color:white;">'+cat+'</span>';
-    html+='<span style="font-size:11px;color:rgba(255,255,255,.65);">'+items.length+'종</span>';
-    if(lowCount>0) html+='<span style="font-size:10px;background:var(--or);color:white;padding:1px 6px;border-radius:8px;font-weight:700;">⚠ '+lowCount+'</span>';
-    html+='</div>';
-    html+='<span style="color:white;font-size:12px;">'+(isOpen?'▲':'▼')+'</span>';
-    html+='</div>';
-
-    if(isOpen){
-      html+='<div style="background:white;">';
-      items.forEach(function(s,i){
-        const isLow=s.qty<=s.warn;
-        const qtyStr=rnd1(s.qty)+'m';
-
-        html+='<div onclick="showStockDetail('+s.id+')" style="display:flex;align-items:center;padding:8px 14px;'
-          +(i<items.length-1?'border-bottom:1px solid #EEF2F6;':'')
-          +(isLow?'background:#FFF8F5;':'')
-          +'cursor:pointer;">';
-        html+='<div style="flex:1;min-width:0;"><div style="font-size:12.5px;font-weight:600;color:var(--g9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+s.modelName+'</div>'
-          +'<div style="font-size:11px;color:var(--g5);margin-top:1px">'+piecesLabel(stockPieces(s))+'</div></div>';
-        html+='<div style="flex-shrink:0;margin-left:10px;display:flex;align-items:center;gap:6px;">';
-        if(isLow) html+='<span style="font-size:10px;color:var(--or);font-weight:700;">⚠부족</span>';
-        html+='<span style="font-size:14px;font-weight:900;color:'+(isLow?'var(--or)':'var(--br)')+';">'+qtyStr+'</span>';
-        html+='</div></div>';
-      });
-      html+='</div>';
-    }
-    html+='</div>';
-  });
-
+  if(fsSort==='qty'){
+    const rows=list.slice().sort((a,b)=>(b.qty-a.qty)||String(a.modelName).localeCompare(b.modelName,'ko'));
+    html=`<div class="fs-box">${rows.map((s,i)=>row(s,i)).join('')}</div>`;
+  }else{
+    const groups={};
+    list.forEach(s=>{const c=s.catName||s.cat||'기타';(groups[c]=groups[c]||[]).push(s);});
+    Object.keys(groups).forEach((c,i)=>{if(stockCatOpen[c]===undefined)stockCatOpen[c]=true;});
+    html=Object.entries(groups).map(([c,items])=>{
+      const open=q||stockCatOpen[c];
+      const t=rnd1(items.reduce((a,s)=>a+(+s.qty||0),0));
+      items.sort((a,b)=>b.qty-a.qty);
+      return `<div class="pt-sec${open?' open':''}" style="--c:var(--br)">
+        <div class="pt-head" onclick="toggleStockCat(decodeURIComponent('${encodeURIComponent(c)}'))">
+          <span class="pt-name">${kmEsc(c)}</span><span class="pt-cnt">${items.length}색</span>
+          <span class="pt-from">${t.toLocaleString()}m</span>
+          <svg class="pt-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </div>${open?items.map(s=>row(s,null)).join(''):''}</div>`;
+    }).join('');
+  }
   el.innerHTML=html;
 }
 
@@ -4735,7 +4724,7 @@ const TABS=['home','margin','film','film-price','stock','data','door','price','b
 // 업무별 하단 메뉴
 const KM_GROUPS={
   margin:[{k:'m-calc',l:'계산',i:'calc'},{k:'m-list',l:'목록',i:'list'},{k:'m-month',l:'월별',i:'cal'},{k:'m-comp',l:'업체별',i:'chart'},{k:'m-mgr',l:'담당자',i:'person'}],
-  film:[{k:'film',l:'견적서',i:'doc'},{k:'film-price',l:'단가표',i:'table'},{k:'stock',l:'재고',i:'box'},{k:'data',l:'데이터',i:'chart'}],
+  film:[{k:'stock',l:'재고현황',i:'box'},{k:'film',l:'견적서',i:'doc'},{k:'film-price',l:'단가표',i:'table'},{k:'data',l:'데이터',i:'chart'}],
   door:[{k:'price',l:'단가표',i:'table'},{k:'door',l:'견적서',i:'doc'}],
   board:[{k:'board',l:'견적서',i:'doc'},{k:'board-price',l:'단가표',i:'table'},{k:'board-stock',l:'재고현황',i:'box'}]
 };
@@ -4775,6 +4764,8 @@ function kmGo(g){
   if(g==='margin'){if(mgEditingId)mgNew();else{switchTab('margin');mgView('calc')}return}
   // 도어사업부는 항상 단가표부터
   if(g==='door'){switchTab('price');return}
+  // 필름사업부는 항상 재고현황부터
+  if(g==='film'){switchTab('stock');return}
   const last=kmLget('km-last-'+g);
   switchTab(last&&kmGroupOf(last)===g?last:KM_GROUPS[g][0].k);
 }
