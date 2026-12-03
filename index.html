@@ -685,6 +685,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--br);outline-offset:
 .bs-q{display:flex;gap:14px;white-space:nowrap;font-size:13px;color:var(--km-sub)}
 .bs-q b{font-size:16px;color:var(--c,var(--br));font-variant-numeric:tabular-nums;margin-right:1px}
 .bs-q .zero b{color:#C4CAD1}.bs-q .zero{color:#C4CAD1}
+.bs-rank{flex-shrink:0;width:26px;height:26px;border-radius:50%;background:#EEF1F4;color:var(--km-sub);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.bs-rank.top{background:var(--br);color:#fff}
 .bs-low{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#FDECEA;color:#C0392B;font-size:11px;font-weight:800;vertical-align:1px}
 .bs-logbox{background:var(--km-surface);border-radius:16px;padding:12px 14px;margin-top:14px}
 .bs-logt{font-size:14px;font-weight:800;color:var(--km-text);margin-bottom:6px}
@@ -1104,6 +1106,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--br);outline-offset:
   </div></div>
   <div class="container" style="padding-top:14px;padding-bottom:80px;">
     <div class="bs-summary" id="bs-summary"></div>
+    <div class="seg" style="margin-bottom:8px"><button id="bss-b" class="on" onclick="setBsSort('b')">보드 많은 순</button><button id="bss-e" onclick="setBsSort('e')">엣지 많은 순</button><button id="bss-cat" onclick="setBsSort('cat')">분류별</button></div>
     <div class="seg" style="margin-bottom:10px"><button id="bsf-has" class="on" onclick="setBsFilter('has')">재고 있음</button><button id="bsf-low" onclick="setBsFilter('low')">부족</button><button id="bsf-all" onclick="setBsFilter('all')">전체 색상</button></div>
     <div class="pt-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" id="bs-search" placeholder="색상명 검색" oninput="renderBoardStock()"></div>
     <div id="board-stock-content"></div>
@@ -2480,7 +2483,7 @@ function saveBoardQuoteAsImage(btnEl){
 // 공유값 'board_stock' = {색상명:{b:보드 장수, e:엣지 롤수, w:보드 부족 기준(장, 0=알림 없음)}}
 // 공유값 'board_stock_log' = 최근 입출고 이력 (최대 300건)
 const BOARD_LOG_MAX=300;
-let bsFilter='has',bsSecOpen={'시그니처':true,'스페셜':true,'엔트리':true};
+let bsFilter='has',bsSort='b',bsSecOpen={'시그니처':true,'스페셜':true,'엔트리':true}; // bsSort: b 보드 많은 순 · e 엣지 많은 순 · cat 분류별
 function bsData(){const v=(KM.state&&KM.state.kv||{}).board_stock;return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}
 function bsLog(){const v=(KM.state&&KM.state.kv||{}).board_stock_log;return Array.isArray(v)?v:[];}
 function bsOf(name){const r=bsData()[name]||{};return {b:+r.b||0,e:+r.e||0,w:+r.w||0};}
@@ -2497,6 +2500,7 @@ function bsTotals(){
   return {b,e,colors,low};
 }
 function setBsFilter(f){bsFilter=f;renderBoardStock();}
+function setBsSort(k){bsSort=k;renderBoardStock();}
 function toggleBsSec(cat){bsSecOpen[cat]=!bsSecOpen[cat];renderBoardStock();}
 function renderBoardStock(){
   const el=document.getElementById('board-stock-content');if(!el)return;
@@ -2508,15 +2512,31 @@ function renderBoardStock(){
     <div><span>엣지</span><b>${T.e.toLocaleString()}롤</b><small>1롤 = 100m</small></div>
     <div class="${T.low?'warn':''}"><span>부족</span><b>${T.low}개</b><small>부족 기준 이하</small></div>`;
   ['has','low','all'].forEach(f=>{const b=document.getElementById('bsf-'+f);if(b)b.classList.toggle('on',bsFilter===f);});
+  ['b','e','cat'].forEach(k=>{const b=document.getElementById('bss-'+k);if(b)b.classList.toggle('on',bsSort===k);});
+  const pass=(p,r)=>{
+    if(q&&!p.name.toLowerCase().includes(q))return false;
+    if(q)return true;
+    if(bsFilter==='has')return r.b>0||r.e>0;
+    if(bsFilter==='low')return bsLow(r);
+    return true;
+  };
   let html='';
+  if(bsSort!=='cat'){
+    // 재고 많은 순위 (보드 또는 엣지 기준)
+    const k=bsSort,k2=k==='b'?'e':'b';
+    const rows=BOARD_PRICES.map(p=>({p,r:bsOf(p.name)})).filter(({p,r})=>pass(p,r))
+      .sort((a,b)=>(b.r[k]-a.r[k])||(b.r[k2]-a.r[k2])||a.p.name.localeCompare(b.p.name,'ko'));
+    if(rows.length){
+      html+=`<div class="pt-sec open"><div class="pt-head" style="cursor:default;--c:var(--br)"><span class="pt-name">${k==='b'?'보드':'엣지'} 재고 많은 순</span><span class="pt-cnt">${rows.length}색</span></div>`+
+        rows.map(({p,r},i)=>`<div class="pt-row click" style="--c:${BOARD_CAT_COLOR[p.cat]}" onclick="openBsDetail('${kmEsc(p.name).replace(/'/g,"\\'")}')">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0"><span class="bs-rank${i<3&&r[k]>0?' top':''}">${i+1}</span>
+            <div style="min-width:0"><span class="n">${p.name}</span>${bsLow(r)?'<span class="bs-low">부족</span>':''}<div style="font-size:11px;color:${BOARD_CAT_COLOR[p.cat]};font-weight:700">${p.cat}</div></div></div>
+          <div class="bs-q"><span class="${r.b?'':'zero'}"${k==='b'?' style="font-size:14px"':''}><b${k==='b'?' style="font-size:19px"':''}>${r.b.toLocaleString()}</b>장</span><span class="${r.e?'':'zero'}"><b${k==='e'?' style="font-size:19px"':''}>${r.e.toLocaleString()}</b>롤</span></div>
+        </div>`).join('')+'</div>';
+    }
+  }else
   ['시그니처','스페셜','엔트리'].forEach(cat=>{
-    const items=BOARD_PRICES.filter(p=>p.cat===cat).map(p=>({p,r:bsOf(p.name)})).filter(({p,r})=>{
-      if(q&&!p.name.toLowerCase().includes(q))return false;
-      if(q)return true;
-      if(bsFilter==='has')return r.b>0||r.e>0;
-      if(bsFilter==='low')return bsLow(r);
-      return true;
-    });
+    const items=BOARD_PRICES.filter(p=>p.cat===cat).map(p=>({p,r:bsOf(p.name)})).filter(({p,r})=>pass(p,r));
     if(!items.length)return;
     const open=q||bsSecOpen[cat];
     const color=BOARD_CAT_COLOR[cat];
