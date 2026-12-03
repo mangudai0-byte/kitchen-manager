@@ -700,7 +700,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--br);outline-offset:
 .fs-qty b{font-size:22px;font-weight:900;color:var(--br);font-variant-numeric:tabular-nums}
 .fs-row.low .fs-qty b{color:#E8630A}
 .fs-qty span{font-size:13px;color:var(--km-sub);margin-left:1px}
-.fs-qty small{display:block;font-size:11.5px;color:var(--km-muted);margin-top:1px}
+.fs-qty small{display:block;font-size:12.5px;font-weight:800;color:#E8630A;margin-top:1px;white-space:nowrap}
+/* 필름 재고현황 검색창: 눈에 띄게 주황 그라데이션 (필름 화면만) */
+#tp-stock .pt-search input{height:50px;border:2px solid #F29A4A;background:linear-gradient(90deg,#FFE9D6 0%,#FFF6EE 55%,#FFFFFF 100%);font-size:16px;font-weight:600;color:#7A3A0B;box-shadow:0 2px 8px rgba(232,99,10,.15)}
+#tp-stock .pt-search input::placeholder{color:#C46A2A;font-weight:600}
+#tp-stock .pt-search input:focus{border-color:#E8630A;box-shadow:0 0 0 3px rgba(232,99,10,.2)}
+#tp-stock .pt-search svg{stroke:#E8630A;stroke-width:2.6}
 .bs-rank{flex-shrink:0;width:26px;height:26px;border-radius:50%;background:#EEF1F4;color:var(--km-sub);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .bs-rank.top{background:var(--br);color:#fff}
 .bs-low{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#FDECEA;color:#C0392B;font-size:11px;font-weight:800;vertical-align:1px}
