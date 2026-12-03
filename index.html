@@ -676,6 +676,38 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--br);outline-offset:
 .bq-sum b{color:var(--km-text);font-size:15px;font-variant-numeric:tabular-nums}
 .bq-table tfoot tr.sub td{background:#F4F6F9;color:#1B3A5C;font-weight:700;font-size:12px}
 .pt-row .p small.vat{display:block;text-align:right;font-size:11px;font-weight:600;color:var(--km-muted);margin:1px 0 0}
+.bs-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.bs-summary div{background:#fff;border:1px solid #DCE6F2;border-radius:14px;padding:12px 12px 10px}
+.bs-summary span{display:block;font-size:12px;color:var(--km-sub);font-weight:600}
+.bs-summary b{display:block;font-size:20px;color:var(--br);margin-top:2px;font-variant-numeric:tabular-nums}
+.bs-summary small{font-size:11px;color:var(--km-muted)}
+.bs-summary .warn{background:#FEF0E4;border-color:#F2B48A}.bs-summary .warn b{color:#C0392B}
+.bs-q{display:flex;gap:14px;white-space:nowrap;font-size:13px;color:var(--km-sub)}
+.bs-q b{font-size:16px;color:var(--c,var(--br));font-variant-numeric:tabular-nums;margin-right:1px}
+.bs-q .zero b{color:#C4CAD1}.bs-q .zero{color:#C4CAD1}
+.bs-low{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#FDECEA;color:#C0392B;font-size:11px;font-weight:800;vertical-align:1px}
+.bs-logbox{background:var(--km-surface);border-radius:16px;padding:12px 14px;margin-top:14px}
+.bs-logt{font-size:14px;font-weight:800;color:var(--km-text);margin-bottom:6px}
+.bs-log{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--km-line)}
+.bs-log:first-of-type{border-top:none}
+.bs-log .t{flex-shrink:0;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px}
+.bs-log .t.in{background:#E8F0F8;color:var(--br)}.bs-log .t.out{background:#FDECEA;color:#C0392B}.bs-log .t.adj{background:#F1F3F5;color:var(--km-sub)}
+.bs-log .m{flex:1;min-width:0}.bs-log .m b{display:block;font-size:14px;color:var(--km-text)}.bs-log .m small{font-size:12px;color:var(--km-muted)}
+.bs-log .q{font-size:15px;font-weight:800;color:var(--km-text);white-space:nowrap}
+.bs-dcards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.bs-dcards div{background:#F2F7FC;border:1px solid #DCE6F2;border-radius:14px;padding:14px}
+.bs-dcards span{display:block;font-size:13px;color:var(--km-sub);font-weight:600}
+.bs-dcards b{font-size:26px;color:var(--br)}.bs-dcards small{display:block;font-size:12px;color:var(--km-muted)}
+.bs-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.bs-btns button{height:46px;border:none;border-radius:12px;background:var(--br);color:#fff;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
+.bs-btns button.out{background:#C0392B}
+.bs-set{background:#F7F8FA;border-radius:12px;padding:12px;margin-bottom:8px}
+.bs-set label{display:block;font-size:14px;font-weight:700;color:var(--km-text);margin-bottom:8px}
+.bs-set label small{display:block;font-size:12px;font-weight:500;color:var(--km-muted);margin-top:2px}
+.bs-set input{flex:1;min-width:0;height:44px;border:1px solid var(--km-line);border-radius:10px;padding:0 12px;font-size:16px;font-family:inherit}
+.bs-set button{height:44px;padding:0 16px;border:none;border-radius:10px;background:var(--br);color:#fff;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap}
+.bs-hint{margin-top:10px;padding:9px 12px;border-radius:10px;font-size:13px}
+.bs-hint.ok{background:#EAF7EF;color:#1E7A48}.bs-hint.short{background:#FEF0E4;color:#B5480C}.bs-hint.none{background:#F4F6F9;color:var(--km-muted)}
 .km-fold{background:var(--km-surface);border-radius:var(--km-r);margin-top:12px}
 .km-fold>summary{list-style:none;cursor:pointer;padding:16px 20px;font-size:14px;font-weight:600;color:var(--km-sub);display:flex;justify-content:space-between}
 .km-fold>summary::-webkit-details-marker{display:none}
@@ -722,7 +754,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--br);outline-offset:
     <div class="km-hello"><div class="hi" id="home-hi">안녕하세요</div><div class="sub">오늘 어떤 업무를 할까요?</div></div>
     <button type="button" class="km-home-card c-board" onclick="kmGo('board')">
       <span class="ic">🪵</span>
-      <span class="tx"><span class="t">보드사업부</span><span class="d">보드 유통 견적서 · 보드 단가표</span></span>
+      <span class="tx"><span class="t">보드사업부</span><span class="d">보드 유통 견적서 · 보드 단가표 · 재고현황</span></span>
       <span class="ch">›</span>
     </button>
     <button type="button" class="km-home-card c-door" onclick="kmGo('door')">
@@ -1061,6 +1093,44 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--br);outline-offset:
     <div style="display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--bd);background:white;position:sticky;bottom:0">
       <button class="btn-pr" style="flex:1" onclick="doBoardPrint()">🖨 인쇄</button>
     </div>
+  </div>
+</div>
+
+<!-- 보드사업부: 재고현황 (필름 재고와 따로) -->
+<div class="tp" id="tp-board-stock">
+  <div class="th"><div class="th-row">
+    <div><div class="th-ttl">보드 재고현황</div><div class="th-sub">한솔보드 · 보드 장 / 엣지 롤</div></div>
+    <div style="display:flex;gap:6px"><button class="th-btn" onclick="openBsMove('in')">입고</button><button class="th-btn" onclick="openBsMove('out')">출고</button></div>
+  </div></div>
+  <div class="container" style="padding-top:14px;padding-bottom:80px;">
+    <div class="bs-summary" id="bs-summary"></div>
+    <div class="seg" style="margin-bottom:10px"><button id="bsf-has" class="on" onclick="setBsFilter('has')">재고 있음</button><button id="bsf-low" onclick="setBsFilter('low')">부족</button><button id="bsf-all" onclick="setBsFilter('all')">전체 색상</button></div>
+    <div class="pt-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" id="bs-search" placeholder="색상명 검색" oninput="renderBoardStock()"></div>
+    <div id="board-stock-content"></div>
+  </div>
+</div>
+<div class="ovl" id="bs-move-ovl">
+  <div class="modal">
+    <div class="modal-bar"><button class="cls-btn" onclick="closeOvl('bs-move-ovl')">‹ 닫기</button><h3 id="bs-move-title">보드 입고</h3><span style="width:60px"></span></div>
+    <div style="padding:16px">
+      <div class="dg-lbl" style="margin-top:0">구분</div>
+      <div class="seg sm"><button type="button" id="bsk-board" class="on" onclick="setBsKind('board')">보드</button><button type="button" id="bsk-edge" onclick="setBsKind('edge')">엣지</button></div>
+      <div class="dg-lbl">색상</div>
+      <input type="text" id="bs-search-m" class="model-search-input" placeholder="색상명으로 찾기" autocomplete="off" oninput="bsSearchPick(this.value)">
+      <select id="bs-name" class="dg-sel" onchange="bsMoveRender()"></select>
+      <div class="dg-lbl" id="bs-qty-lbl">수량 (장)</div>
+      <input id="bs-qty" class="dg-qty" type="number" min="0" step="1" inputmode="numeric" placeholder="수량 입력" oninput="bsMoveRender()">
+      <div id="bs-now" style="font-size:14px;color:var(--km-sub);margin-top:8px"></div>
+      <div class="dg-lbl">메모 <span style="font-weight:400;color:var(--km-muted)">· 거래처·현장 등 (선택)</span></div>
+      <input id="bs-memo" type="text" class="dg-sel" style="margin-top:0" placeholder="예: 대성목재 출고">
+      <button id="bs-save-btn" onclick="saveBsMove()" style="width:100%;height:52px;margin-top:16px;border:none;border-radius:12px;background:var(--br);color:#fff;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer">입고 저장</button>
+    </div>
+  </div>
+</div>
+<div class="ovl" id="bs-detail-ovl">
+  <div class="modal">
+    <div class="modal-bar"><button class="cls-btn" onclick="closeOvl('bs-detail-ovl')">‹ 닫기</button><h3 id="bs-detail-title">색상</h3><span style="width:60px"></span></div>
+    <div style="padding:16px" id="bs-detail-body"></div>
   </div>
 </div>
 
@@ -2279,8 +2349,9 @@ function renderBoardItems(){
         </div>
         <select class="dg-sel" onchange="setBoardItem(${i},'name',this.value)">${opts(it.name,it.kind==='edge')}</select>
         <div class="dg-lbl">수량 (${unitLbl}${it.kind==='edge'?' · 1롤 = 100m':''})</div>
-        <input class="dg-qty" type="number" step="1" min="0" inputmode="numeric" placeholder="수량 입력" value="${it.qty||''}" oninput="boardItems[${i}].qty=parseFloat(this.value)||0;updateBoardTotals()" onchange="setBoardItem(${i},'qty',parseFloat(this.value)||0)" onfocus="this.select()">
+        <input class="dg-qty" type="number" step="1" min="0" inputmode="numeric" placeholder="수량 입력" value="${it.qty||''}" oninput="boardItems[${i}].qty=parseFloat(this.value)||0;updateBoardTotals();updateBoardStockHints()" onchange="setBoardItem(${i},'qty',parseFloat(this.value)||0)" onfocus="this.select()">
 
+        <div id="bsh-${i}">${boardStockHint(it)}</div>
         <div class="bq-calc">
           <div><span>단가</span><b>${L.unit.toLocaleString()}원${it.kind==='edge'?'/롤':''}</b></div>
           <div><span>공급가액</span><b>${L.supply.toLocaleString()}원</b></div>
@@ -2303,6 +2374,7 @@ function renderBoardItems(){
 function boardTotals(){
   return boardItems.reduce((a,it)=>{const L=boardLine(it);a.supply+=L.supply;a.vat+=L.vat;a.total+=L.total;return a;},{supply:0,vat:0,total:0});
 }
+function updateBoardStockHints(){boardItems.forEach((it,i)=>{const h=document.getElementById('bsh-'+i);if(h)h.innerHTML=boardStockHint(it);});}
 function updateBoardTotals(){
   const T=boardTotals(),set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v.toLocaleString()+' 원';};
   set('board-supply',T.supply);set('board-vat',T.vat);set('board-total',T.total);
@@ -2403,6 +2475,187 @@ function saveBoardQuoteAsImage(btnEl){
   const client=document.getElementById('board-client')?.value||'견적서';
   saveShareAsImage('board-preview-area',`오션메이드_보드견적서_${client}`,btnEl);
 }
+// ===== 보드사업부: 재고현황 =====
+// 필름 재고와 완전히 따로 저장 (사업부 분리 원칙)
+// 공유값 'board_stock' = {색상명:{b:보드 장수, e:엣지 롤수, w:보드 부족 기준(장, 0=알림 없음)}}
+// 공유값 'board_stock_log' = 최근 입출고 이력 (최대 300건)
+const BOARD_LOG_MAX=300;
+let bsFilter='has',bsSecOpen={'시그니처':true,'스페셜':true,'엔트리':true};
+function bsData(){const v=(KM.state&&KM.state.kv||{}).board_stock;return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}
+function bsLog(){const v=(KM.state&&KM.state.kv||{}).board_stock_log;return Array.isArray(v)?v:[];}
+function bsOf(name){const r=bsData()[name]||{};return {b:+r.b||0,e:+r.e||0,w:+r.w||0};}
+function bsLow(r){return r.w>0&&r.b<=r.w;}
+function bsSave(data,logAdd){
+  const clean={};Object.entries(data).forEach(([k,r])=>{if((+r.b||0)||(+r.e||0)||(+r.w||0))clean[k]={b:+r.b||0,e:+r.e||0,w:+r.w||0};});
+  const reqs=[kmSetKV('board_stock',clean)];
+  if(logAdd&&logAdd.length)reqs.push(kmSetKV('board_stock_log',logAdd.concat(bsLog()).slice(0,BOARD_LOG_MAX)));
+  return Promise.all(reqs);
+}
+function bsTotals(){
+  let b=0,e=0,colors=0,low=0;
+  BOARD_PRICES.forEach(p=>{const r=bsOf(p.name);b+=r.b;e+=r.e;if(r.b||r.e)colors++;if(bsLow(r))low++;});
+  return {b,e,colors,low};
+}
+function setBsFilter(f){bsFilter=f;renderBoardStock();}
+function toggleBsSec(cat){bsSecOpen[cat]=!bsSecOpen[cat];renderBoardStock();}
+function renderBoardStock(){
+  const el=document.getElementById('board-stock-content');if(!el)return;
+  const q=(document.getElementById('bs-search')?.value||'').trim().toLowerCase();
+  const T=bsTotals();
+  const sum=document.getElementById('bs-summary');
+  if(sum)sum.innerHTML=`
+    <div><span>보드</span><b>${T.b.toLocaleString()}장</b><small>${T.colors}개 색상</small></div>
+    <div><span>엣지</span><b>${T.e.toLocaleString()}롤</b><small>1롤 = 100m</small></div>
+    <div class="${T.low?'warn':''}"><span>부족</span><b>${T.low}개</b><small>부족 기준 이하</small></div>`;
+  ['has','low','all'].forEach(f=>{const b=document.getElementById('bsf-'+f);if(b)b.classList.toggle('on',bsFilter===f);});
+  let html='';
+  ['시그니처','스페셜','엔트리'].forEach(cat=>{
+    const items=BOARD_PRICES.filter(p=>p.cat===cat).map(p=>({p,r:bsOf(p.name)})).filter(({p,r})=>{
+      if(q&&!p.name.toLowerCase().includes(q))return false;
+      if(q)return true;
+      if(bsFilter==='has')return r.b>0||r.e>0;
+      if(bsFilter==='low')return bsLow(r);
+      return true;
+    });
+    if(!items.length)return;
+    const open=q||bsSecOpen[cat];
+    const color=BOARD_CAT_COLOR[cat];
+    const nb=items.reduce((a,x)=>a+x.r.b,0),ne=items.reduce((a,x)=>a+x.r.e,0);
+    html+=`<div class="pt-sec${open?' open':''}" style="--c:${color}">
+      <div class="pt-head" onclick="toggleBsSec('${cat}')">
+        <span class="pt-name">${cat}</span><span class="pt-cnt">${items.length}색</span>
+        <span class="pt-from">보드 ${nb.toLocaleString()}장 · 엣지 ${ne.toLocaleString()}롤</span>
+        <svg class="pt-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
+      ${open?items.map(({p,r})=>`<div class="pt-row click" onclick="openBsDetail('${kmEsc(p.name).replace(/'/g,"\\'")}')">
+          <div><span class="n">${p.name}</span>${bsLow(r)?'<span class="bs-low">부족</span>':''}</div>
+          <div class="bs-q"><span class="${r.b?'':'zero'}"><b>${r.b.toLocaleString()}</b>장</span><span class="${r.e?'':'zero'}"><b>${r.e.toLocaleString()}</b>롤</span></div>
+        </div>`).join(''):''}
+    </div>`;
+  });
+  if(!html)html=`<div class="pt-empty">${q?'검색 결과 없음':bsFilter==='low'?'부족한 색상이 없어요':'재고가 있는 색상이 없어요.<br>[입고]로 재고를 넣어주세요.'}</div>`;
+  const log=bsLog().slice(0,8);
+  html+=`<div class="bs-logbox"><div class="bs-logt">최근 입출고</div>${log.length?log.map(bsLogRow).join(''):'<div class="pt-empty" style="padding:14px">기록이 없어요</div>'}</div>`;
+  el.innerHTML=html;
+}
+function bsLogRow(l){
+  const unit=l.kind==='edge'?'롤':'장';
+  const sign=l.type==='입고'?'+':l.type==='출고'?'−':'±';
+  return `<div class="bs-log"><span class="t ${l.type==='입고'?'in':l.type==='출고'?'out':'adj'}">${l.type}</span>
+    <div class="m"><b>${kmEsc(l.name)}${l.kind==='edge'?' 엣지':''}</b><small>${kmEsc(l.date||'')}${l.memo?' · '+kmEsc(l.memo):''}${l.author?' · '+kmEsc(l.author):''}</small></div>
+    <span class="q">${sign}${(+l.qty||0).toLocaleString()}${unit}</span></div>`;
+}
+// ----- 입고·출고 창 -----
+let bsMode='in',bsKind='board';
+function openBsMove(mode,name,kind){
+  bsMode=mode;bsKind=kind||'board';
+  document.getElementById('bs-move-title').textContent=mode==='in'?'보드 입고':'보드 출고';
+  const sel=document.getElementById('bs-name');
+  sel.innerHTML=['시그니처','스페셜','엔트리'].map(cat=>`<optgroup label="${cat}">`+BOARD_PRICES.filter(p=>p.cat===cat).map(p=>`<option value="${kmEsc(p.name)}">${p.name}</option>`).join('')+'</optgroup>').join('');
+  if(name)sel.value=name;
+  document.getElementById('bs-qty').value='';
+  document.getElementById('bs-memo').value='';
+  document.getElementById('bs-search-m').value='';
+  document.getElementById('bs-save-btn').textContent=mode==='in'?'입고 저장':'출고 저장';
+  document.getElementById('bs-save-btn').style.background=mode==='in'?'var(--br)':'#C0392B';
+  bsMoveRender();
+  document.getElementById('bs-move-ovl').classList.add('show');
+  setTimeout(()=>document.getElementById('bs-qty')?.focus(),150);
+}
+function setBsKind(k){bsKind=k;bsMoveRender();}
+function bsMoveRender(){
+  document.getElementById('bsk-board').classList.toggle('on',bsKind==='board');
+  document.getElementById('bsk-edge').classList.toggle('on',bsKind==='edge');
+  document.getElementById('bs-qty-lbl').textContent=`수량 (${bsKind==='edge'?'롤 · 1롤 = 100m':'장'})`;
+  const name=document.getElementById('bs-name').value,r=bsOf(name);
+  const cur=bsKind==='edge'?r.e:r.b,unit=bsKind==='edge'?'롤':'장';
+  const q=parseFloat(document.getElementById('bs-qty').value)||0;
+  const after=bsMode==='in'?cur+q:cur-q;
+  document.getElementById('bs-now').innerHTML=`현재 재고 <b>${cur.toLocaleString()}${unit}</b>${q?` → ${bsMode==='in'?'입고':'출고'} 후 <b style="color:${after<0?'#C0392B':'var(--br)'}">${after.toLocaleString()}${unit}</b>${after<0?' (재고보다 많이 출고)':''}`:''}`;
+}
+function bsSearchPick(v){
+  v=(v||'').trim().toLowerCase();if(!v)return;
+  const p=BOARD_PRICES.find(p=>p.name.toLowerCase().includes(v));
+  if(p){document.getElementById('bs-name').value=p.name;bsMoveRender();}
+}
+async function saveBsMove(){
+  const name=document.getElementById('bs-name').value;
+  const qty=parseFloat(document.getElementById('bs-qty').value)||0;
+  const memo=(document.getElementById('bs-memo').value||'').trim();
+  if(!name||qty<=0){alert('색상과 수량을 넣어주세요.');return;}
+  const data=JSON.parse(JSON.stringify(bsData()));
+  const r=Object.assign({b:0,e:0,w:0},data[name]||{});
+  const key=bsKind==='edge'?'e':'b';
+  if(bsMode==='out'&&qty>r[key]&&!confirm(`재고(${r[key]}${bsKind==='edge'?'롤':'장'})보다 많이 출고합니다. 그래도 저장할까요?\n(재고는 0으로 맞춰집니다)`))return;
+  r[key]=bsMode==='in'?r[key]+qty:Math.max(0,r[key]-qty);
+  data[name]=r;
+  const log={id:Date.now(),date:today(),type:bsMode==='in'?'입고':'출고',kind:bsKind,name,qty,memo,author:(KM.state.me&&KM.state.me.name)||''};
+  closeOvl('bs-move-ovl');
+  const p=bsSave(data,[log]);
+  renderBoardStock();
+  const res=await p;
+  if(res.every(Boolean))kmToast(`${name}${bsKind==='edge'?' 엣지':''} ${log.type} ${qty}${bsKind==='edge'?'롤':'장'} 저장했습니다.`);
+}
+// ----- 색상 상세: 재고·부족 기준·이력 -----
+let bsDetailName='';
+function openBsDetail(name){
+  bsDetailName=name;
+  const p=boardFind(name)||{},r=bsOf(name);
+  const logs=bsLog().filter(l=>l.name===name).slice(0,30);
+  document.getElementById('bs-detail-title').textContent=name;
+  document.getElementById('bs-detail-body').innerHTML=`
+    <div class="bs-dcards">
+      <div><span>보드</span><b>${r.b.toLocaleString()}장</b></div>
+      <div><span>엣지</span><b>${r.e.toLocaleString()}롤</b><small>${(r.e*BOARD_EDGE_ROLL_M).toLocaleString()}m</small></div>
+    </div>
+    <div style="font-size:13px;color:var(--km-sub);margin:2px 0 12px">${p.cat||''} · 단가 ${(p.price||0).toLocaleString()}원 (VAT 별도)</div>
+    <div class="bs-btns">
+      <button onclick="closeOvl('bs-detail-ovl');openBsMove('in','${kmEsc(name).replace(/'/g,"\\'")}','board')">보드 입고</button>
+      <button class="out" onclick="closeOvl('bs-detail-ovl');openBsMove('out','${kmEsc(name).replace(/'/g,"\\'")}','board')">보드 출고</button>
+      <button onclick="closeOvl('bs-detail-ovl');openBsMove('in','${kmEsc(name).replace(/'/g,"\\'")}','edge')">엣지 입고</button>
+      <button class="out" onclick="closeOvl('bs-detail-ovl');openBsMove('out','${kmEsc(name).replace(/'/g,"\\'")}','edge')">엣지 출고</button>
+    </div>
+    <div class="bs-set">
+      <label>보드 부족 기준 <small>이 장수 이하면 '부족' 표시 · 0이면 알림 없음</small></label>
+      <div style="display:flex;gap:8px"><input id="bs-warn" type="number" min="0" step="1" inputmode="numeric" value="${r.w||''}" placeholder="0"><button onclick="saveBsWarn()">저장</button></div>
+    </div>
+    <div class="bs-set">
+      <label>실사 조정 <small>실제로 세어 본 수량으로 바로 맞추기</small></label>
+      <div style="display:flex;gap:8px"><input id="bs-adj-b" type="number" min="0" step="1" inputmode="numeric" placeholder="보드 ${r.b}장"><input id="bs-adj-e" type="number" min="0" step="1" inputmode="numeric" placeholder="엣지 ${r.e}롤"><button onclick="saveBsAdjust()">맞추기</button></div>
+    </div>
+    <div class="bs-logt" style="margin-top:16px">이 색상 입출고 이력</div>
+    ${logs.length?logs.map(bsLogRow).join(''):'<div class="pt-empty" style="padding:14px">기록이 없어요</div>'}`;
+  document.getElementById('bs-detail-ovl').classList.add('show');
+}
+async function saveBsWarn(){
+  const w=Math.max(0,parseFloat(document.getElementById('bs-warn').value)||0);
+  const data=JSON.parse(JSON.stringify(bsData()));
+  data[bsDetailName]=Object.assign({b:0,e:0,w:0},data[bsDetailName]||{},{w});
+  const p=bsSave(data);renderBoardStock();openBsDetail(bsDetailName);
+  if((await p).every(Boolean))kmToast(w?`부족 기준을 ${w}장으로 저장했습니다.`:'부족 알림을 껐습니다.');
+}
+async function saveBsAdjust(){
+  const vb=document.getElementById('bs-adj-b').value,ve=document.getElementById('bs-adj-e').value;
+  if(vb===''&&ve===''){alert('맞출 수량을 넣어주세요.');return;}
+  const data=JSON.parse(JSON.stringify(bsData()));
+  const r=Object.assign({b:0,e:0,w:0},data[bsDetailName]||{});
+  const logs=[];
+  const add=(kind,key,v)=>{if(v==='')return;const n=Math.max(0,parseFloat(v)||0);const d=n-r[key];if(!d)return;
+    logs.push({id:Date.now()+logs.length,date:today(),type:'조정',kind,name:bsDetailName,qty:Math.abs(d),memo:`실사 조정 ${r[key]}→${n}`,author:(KM.state.me&&KM.state.me.name)||''});r[key]=n;};
+  add('board','b',vb);add('edge','e',ve);
+  if(!logs.length){kmToast('바뀐 수량이 없습니다.');return;}
+  data[bsDetailName]=r;
+  const p=bsSave(data,logs);renderBoardStock();openBsDetail(bsDetailName);
+  if((await p).every(Boolean))kmToast('실사 수량으로 맞췄습니다.');
+}
+// 보드 견적서: 품목별 재고 안내
+function boardStockHint(it){
+  const r=bsOf(it.name),have=it.kind==='edge'?r.e:r.b,unit=it.kind==='edge'?'롤':'장',q=+it.qty||0;
+  if(!have)return `<div class="bs-hint none">📦 재고 없음</div>`;
+  return q>have?`<div class="bs-hint short">📦 재고 ${have.toLocaleString()}${unit} · <b>${(q-have).toLocaleString()}${unit} 부족</b></div>`
+    :`<div class="bs-hint ok">📦 재고 ${have.toLocaleString()}${unit} · 출고 가능</div>`;
+}
+
 // 보드 단가표
 function renderBoardPriceTable(){
   const sel=document.getElementById('board-client-sel');if(sel)sel.innerHTML=ptClientOptions('board');
@@ -3893,7 +4146,7 @@ function kmRefreshUI(){
   try{if(KM.tab==='stock')renderStock()}catch(e){}
   try{if(KM.tab==='data')renderData()}catch(e){}
   try{if(KM.tab==='home')kmRenderHome()}catch(e){}
-  try{if(!ptEdit){if(KM.tab==='price')renderPriceTable();if(KM.tab==='film-price')renderFilmPriceTable();if(KM.tab==='board-price')renderBoardPriceTable();}}catch(e){}
+  try{if(!ptEdit){if(KM.tab==='price')renderPriceTable();if(KM.tab==='film-price')renderFilmPriceTable();if(KM.tab==='board-price')renderBoardPriceTable();}if(KM.tab==='board-stock')renderBoardStock();if(KM.tab==='board')updateBoardStockHints();}catch(e){}
 }
 
 async function kmLoad(){
@@ -4458,13 +4711,13 @@ async function kmImportMargin(){
 // =====================================================================
 // ===== 로그인 · 시작 =====
 // =====================================================================
-const TABS=['home','margin','film','film-price','stock','data','door','price','board','board-price'];
+const TABS=['home','margin','film','film-price','stock','data','door','price','board','board-price','board-stock'];
 // 업무별 하단 메뉴
 const KM_GROUPS={
   margin:[{k:'m-calc',l:'계산',i:'calc'},{k:'m-list',l:'목록',i:'list'},{k:'m-month',l:'월별',i:'cal'},{k:'m-comp',l:'업체별',i:'chart'},{k:'m-mgr',l:'담당자',i:'person'}],
   film:[{k:'film',l:'견적서',i:'doc'},{k:'film-price',l:'단가표',i:'table'},{k:'stock',l:'재고',i:'box'},{k:'data',l:'데이터',i:'chart'}],
   door:[{k:'price',l:'단가표',i:'table'},{k:'door',l:'견적서',i:'doc'}],
-  board:[{k:'board',l:'견적서',i:'doc'},{k:'board-price',l:'단가표',i:'table'}]
+  board:[{k:'board',l:'견적서',i:'doc'},{k:'board-price',l:'단가표',i:'table'},{k:'board-stock',l:'재고현황',i:'box'}]
 };
 const KM_ICONS={
   home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/>',
@@ -4478,7 +4731,7 @@ const KM_ICONS={
   cal:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h.01M12 14h.01M16.5 14h.01M7.5 17.5h.01M12 17.5h.01"/>'
 };
 function kmIcon(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(KM_ICONS[n]||'')+'</svg>'}
-function kmGroupOf(tab){if(tab==='margin')return'margin';if(['film','film-price','stock','data'].includes(tab))return'film';if(['door','price'].includes(tab))return'door';if(['board','board-price'].includes(tab))return'board';return'home'}
+function kmGroupOf(tab){if(tab==='margin')return'margin';if(['film','film-price','stock','data'].includes(tab))return'film';if(['door','price'].includes(tab))return'door';if(['board','board-price','board-stock'].includes(tab))return'board';return'home'}
 let kmNavGroup=null;
 function kmRenderNav(){
   const nav=document.getElementById('bnav');if(!nav)return;
@@ -4517,6 +4770,7 @@ function switchTab(name){
   if(name==='price')renderPriceTable();
   if(name==='film-price')renderFilmPriceTable();
   if(name==='board-price')renderBoardPriceTable();
+  if(name==='board-stock')renderBoardStock();
   if(name==='board')renderBoardItems();
   if(name==='stock')renderStock();
   if(name==='margin')mgRender();
