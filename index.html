@@ -4022,7 +4022,7 @@ function renderStock(){
   const has=arr.filter(s=>s.qty>0),low=arr.filter(isLow);
   const sum=document.getElementById('fs-summary');
   if(sum)sum.innerHTML=`
-    <div><span>총 재고</span><b>${total.toLocaleString()}m</b><small>약 ${rnd1(total/ROLL_M)}롤</small></div>
+    <div><span>총 재고 (롤 환산)</span><b>${rnd1(total/ROLL_M).toLocaleString()}롤</b><small>${total.toLocaleString()}m</small></div>
     <div><span>색상</span><b>${has.length}개</b><small>재고 있는 색상</small></div>
     <div class="${low.length?'warn':''}" onclick="setFsFilter('low')" style="cursor:pointer"><span>부족</span><b>${low.length}개</b><small>부족 기준 이하</small></div>`;
   ['qty','cat'].forEach(k=>{const b=document.getElementById('fss-'+k);if(b)b.classList.toggle('on',fsSort===k);});
