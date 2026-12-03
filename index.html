@@ -700,6 +700,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--br);outline-offset:
 .fs-qty b{font-size:22px;font-weight:900;color:var(--br);font-variant-numeric:tabular-nums}
 .fs-row.low .fs-qty b{color:#E8630A}
 .fs-qty span{font-size:13px;color:var(--km-sub);margin-left:1px}
+.fs-qty .plus{font-size:15px;font-weight:700;color:var(--km-sub);margin:0 4px}
+.fs-qty{white-space:nowrap}
 .fs-qty small{display:block;font-size:12.5px;font-weight:800;color:#E8630A;margin-top:1px;white-space:nowrap}
 /* 필름 재고현황 검색창: 눈에 띄게 주황 그라데이션 (필름 화면만) */
 #tp-stock .pt-search input{height:50px;border:2px solid #F29A4A;background:linear-gradient(90deg,#FFE9D6 0%,#FFF6EE 55%,#FFFFFF 100%);font-size:16px;font-weight:600;color:#7A3A0B;box-shadow:0 2px 8px rgba(232,99,10,.15)}
@@ -4013,6 +4015,11 @@ function toggleStockCat(cat){
 let fsSort='qty',fsFilter='has';
 function setFsSort(k){fsSort=k;renderStock();}
 function setFsFilter(f){fsFilter=f;renderStock();}
+// 큰 글씨: 몇롤 + 몇m (25m 미만은 m만) · 작은 글씨: 총 m
+function fsRollBig(q){
+  const r=Math.floor(q/ROLL_M+1e-9),m=rnd1(q-r*ROLL_M);
+  return (r?`<b>${r}</b><span>롤</span>`:'')+(r&&m>0?'<span class="plus">+</span>':'')+(m>0||!r?`<b>${m}</b><span>m</span>`:'');
+}
 function fsRollText(q){const r=Math.floor(q/ROLL_M+1e-9),m=rnd1(q-r*ROLL_M);return r?(r+'롤'+(m>0?' + '+m+'m':'')):(m+'m');}
 function renderStock(){
   const arr=loadStock();
@@ -4048,7 +4055,7 @@ function renderStock(){
         <div class="fs-sub">${kmEsc(s.catName||'')} · ${piecesLabel(stockPieces(s))}</div>
         <div class="fs-bar"><i style="width:${pct}%"></i></div>
       </div>
-      <div class="fs-qty"><b>${rnd1(s.qty).toLocaleString()}</b><span>m</span>${(+s.qty||0)>=ROLL_M?`<small>${fsRollText(+s.qty||0)}</small>`:''}</div>
+      <div class="fs-qty">${fsRollBig(+s.qty||0)}${(+s.qty||0)>=ROLL_M?`<small>${rnd1(s.qty).toLocaleString()}m</small>`:''}</div>
     </div>`;
   };
   let html='';
