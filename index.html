@@ -1879,8 +1879,9 @@ function showPreview(){
   items.forEach(it=>{
     const db=MODEL_DB[it.catKey],{amt,rollM,cutM,fr,fc}=calc(it.qty,it.r,it.c,it.flame);total+=amt;
     const dn=db?`${db.name} ${it.modelName}`:it.modelName;
-    const flameTag=it.flame?` <span style="background:#FEF0E4;color:#E8630A;font-size:10px;padding:1px 5px;border-radius:4px;font-weight:700">🔥방염</span>`:'';
-    rows+=`<tr><td>${dn}${flameTag}</td><td style="text-align:right">${it.qty}m</td><td style="text-align:right">${amt.toLocaleString()}</td></tr>`;
+    // 방염 표시: 품목명과 같은 줄에 섞으면 모바일 이미지 저장 시 줄바꿈 위치가 틀어져 품목명이 사라짐 → 별도 줄, 줄바꿈 없는 블록, 이모지 없음
+    const flameTag=it.flame?`<div style="margin-top:4px;line-height:1"><span style="display:inline-block;white-space:nowrap;background:#FEF0E4;color:#E8630A;font-size:10px;line-height:14px;padding:1px 6px;border-radius:4px;font-weight:700">방염</span></div>`:'';
+    rows+=`<tr><td><div>${dn}</div>${flameTag}</td><td style="text-align:right">${it.qty}m</td><td style="text-align:right">${amt.toLocaleString()}</td></tr>`;
     if(rollM>0)rows+=`<tr class="sub-row"><td>&nbsp;&nbsp;└ 롤 ${rollM}m × ${fr.toLocaleString()}원</td><td></td><td style="text-align:right">${(rollM*fr).toLocaleString()}</td></tr>`;
     if(cutM>0)rows+=`<tr class="sub-row"><td>&nbsp;&nbsp;└ 절단 ${cutM}m × ${fc.toLocaleString()}원</td><td></td><td style="text-align:right">${(cutM*fc).toLocaleString()}</td></tr>`;
   });
